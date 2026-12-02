@@ -1,0 +1,84 @@
+{
+  "item_id": "p020",
+  "title": "Saffron Weighhouse",
+  "brief": "A civic market weighhouse with a broad vaulted sandstone portico, projecting bronze hoist beam beneath a gable wheel, curved dormer bays, and a tiled belfry turret.\n\nModel this building in Blender 4 or newer in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) for grid plot p020 (row 2, column 8, world centre X = 63 m, Z = -147 m). Fit inside X [-14.5..14.5] m, Z [-14.5..14.5] m, and height band 18 to 42 m. Submit a Rung 1 text bundle inside parts/p020/ containing only part.gltf (embedded glTF 2.0 JSON with base64 data URIs and no external URIs) and part.json (title, one-line note, CC0-1.0 or CC-BY-4.0 licence, tool and version), 2 files and at most 2 MiB total. Verify locally with: node tools/desk-check/local.mjs parts/p020\n\nCredit: your handle appears on this tower's brass plaque in the city and in the city's credits list.",
+  "acceptance": "Automatic Rung 1 starter check: pure-Node bundle gate (only parts/p020/part.gltf and part.json, <= 2 MiB, no external URIs), strict glTF 2.0 JSON (only KHR_texture_transform / KHR_materials_emissive_strength allowed; 0 cameras, lights, skins, animations; 1 scene), 2000 to 12000 unique triangles, fits 29 x 29 m buildable footprint and 18 to 42 m height band, rests on plot plinth Y = 0.0 m within 20 mm with all islands connected, <= 2% degenerate or duplicate triangles, >= 2 PBR materials, embedded PNG/JPEG textures <= 1024 px, >= 15% off-axis normal area and >= 18 distinct face normals, and geometric distinctness >= 0.05.",
+  "slot_path": "parts/p020",
+  "slot_kind": "bundle",
+  "check_kind": "auto",
+  "points": 1,
+  "depends_on": [],
+  "spec": {
+    "family": "weighhouse-tower",
+    "tier": "starter",
+    "plot_center": [
+      63,
+      0,
+      -147
+    ],
+    "grid": {
+      "row": 1,
+      "col": 7
+    },
+    "ground_plane": {
+      "axis": "y",
+      "value": 0,
+      "label": "plot plinth Y = 0.0 m"
+    },
+    "height_band": {
+      "min_m": 18,
+      "max_m": 42
+    },
+    "tolerance_m": 0.02,
+    "envelope": {
+      "min": [
+        -14.5,
+        -0.01,
+        -14.5
+      ],
+      "max": [
+        14.5,
+        42.02,
+        14.5
+      ]
+    },
+    "limits": {
+      "min_triangles": 2000,
+      "max_triangles": 12000,
+      "max_vertices": 100000,
+      "min_parts": 4,
+      "min_materials": 2,
+      "min_surface_area_m2": 240,
+      "min_extent_m": [
+        8,
+        18,
+        8
+      ],
+      "max_degenerate_ratio": 0.02,
+      "min_off_axis_area_share": 0.15,
+      "min_distinct_normals": 18,
+      "max_texture_dim": 1024,
+      "max_files": 2,
+      "max_bytes": 2097152,
+      "min_distance": 0.05
+    }
+  },
+  "detail": {
+    "summary": "A civic market weighhouse with a broad vaulted sandstone portico, projecting bronze hoist beam beneath a gable wheel, curved dormer bays, and a tiled belfry turret.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 20,
+      "model": "light",
+      "why": "A grounded arched portico with a single projecting hoist gable and turret stays clean and compact."
+    },
+    "preview": "thumbs/slot-p020.svg",
+    "needs": [
+      "Blender 4 or newer (export an embedded glTF 2.0 bundle via tools/blender/export_part.py).",
+      "Plot footprint in plot-local metres (Y up): X [-14.5..14.5], Z [-14.5..14.5] m; height 18 to 42 m.",
+      "Triangle budget (starter): 2000 to 12000 unique triangles, >= 4 parts, >= 2 PBR materials.",
+      "Not-blocky floor: >= 15% off-axis area (> 5 deg) and >= 18 face normals.",
+      "Vaulted market portico, ochre stucco upper floor, projecting hoist gable, and tiled turret.",
+      "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
+    ]
+  }
+}

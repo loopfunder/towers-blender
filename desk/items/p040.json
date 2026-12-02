@@ -1,0 +1,84 @@
+{
+  "item_id": "p040",
+  "title": "The Celestial Zenith Tower",
+  "brief": "A soaring civic landmark uniting a colonnaded stone podium, sweeping parabolic buttress arches, a recessed glass meridian gallery, and twin stepped copper observatory domes.\n\nModel this building in Blender 4 or newer in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) for grid plot p040 (row 4, column 4, world centre X = -105 m, Z = -63 m). Fit inside X [-14.5..14.5] m, Z [-14.5..14.5] m, and height band 55 to 100 m. Submit a Rung 1 text bundle inside parts/p040/ containing only part.gltf (embedded glTF 2.0 JSON with base64 data URIs and no external URIs) and part.json (title, one-line note, CC0-1.0 or CC-BY-4.0 licence, tool and version), 2 files and at most 2 MiB total. Verify locally with: node tools/desk-check/local.mjs parts/p040\n\nCredit: your handle appears on this tower's brass plaque in the city and in the city's credits list.",
+  "acceptance": "Automatic Rung 1 showcase check: pure-Node bundle gate (only parts/p040/part.gltf and part.json, <= 2 MiB, no external URIs), strict glTF 2.0 JSON (only KHR_texture_transform / KHR_materials_emissive_strength allowed; 0 cameras, lights, skins, animations; 1 scene), 20000 to 65000 unique triangles, fits 29 x 29 m buildable footprint and 55 to 100 m height band, rests on plot plinth Y = 0.0 m within 20 mm with all islands connected, <= 2% degenerate or duplicate triangles, >= 4 PBR materials, embedded PNG/JPEG textures <= 1024 px, >= 15% off-axis normal area and >= 30 distinct face normals, and geometric distinctness >= 0.07.",
+  "slot_path": "parts/p040",
+  "slot_kind": "bundle",
+  "check_kind": "auto",
+  "points": 6,
+  "depends_on": [],
+  "spec": {
+    "family": "grand-observatory",
+    "tier": "showcase",
+    "plot_center": [
+      -105,
+      0,
+      -63
+    ],
+    "grid": {
+      "row": 3,
+      "col": 3
+    },
+    "ground_plane": {
+      "axis": "y",
+      "value": 0,
+      "label": "plot plinth Y = 0.0 m"
+    },
+    "height_band": {
+      "min_m": 55,
+      "max_m": 100
+    },
+    "tolerance_m": 0.02,
+    "envelope": {
+      "min": [
+        -14.5,
+        -0.01,
+        -14.5
+      ],
+      "max": [
+        14.5,
+        100.02,
+        14.5
+      ]
+    },
+    "limits": {
+      "min_triangles": 20000,
+      "max_triangles": 65000,
+      "max_vertices": 195000,
+      "min_parts": 10,
+      "min_materials": 4,
+      "min_surface_area_m2": 1200,
+      "min_extent_m": [
+        12,
+        55,
+        12
+      ],
+      "max_degenerate_ratio": 0.02,
+      "min_off_axis_area_share": 0.15,
+      "min_distinct_normals": 30,
+      "max_texture_dim": 1024,
+      "max_files": 2,
+      "max_bytes": 2097152,
+      "min_distance": 0.07
+    }
+  },
+  "detail": {
+    "summary": "A soaring civic landmark uniting a colonnaded stone podium, sweeping parabolic buttress arches, a recessed glass meridian gallery, and twin stepped copper observatory domes.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 70,
+      "model": "heavy",
+      "why": "Sweeping parabolic arches, fluted podium colonnade, and twin domes form a crowning anchor for the district."
+    },
+    "preview": "thumbs/slot-p040.svg",
+    "needs": [
+      "Blender 4 or newer (export an embedded glTF 2.0 bundle via tools/blender/export_part.py).",
+      "Plot footprint in plot-local metres (Y up): X [-14.5..14.5], Z [-14.5..14.5] m; height 55 to 100 m.",
+      "Triangle budget (showcase): 20000 to 65000 unique triangles, >= 10 parts, >= 4 PBR materials.",
+      "Not-blocky floor: >= 15% off-axis area (> 5 deg) and >= 30 face normals.",
+      "Colonnaded stone podium, parabolic buttress arches, glazed meridian gallery, and twin copper domes.",
+      "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
+    ]
+  }
+}

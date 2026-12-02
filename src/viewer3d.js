@@ -1,0 +1,409 @@
+// Interactive Three.js 3D viewer for City of Towers in Blender.
+// Supports Orbit and eye-level Walk street mode along the city avenues, Day and Dusk lighting,
+// clickable maker plaques, open plot lot outlines with height-band wireframes, and replay visibility.
+import * as THREE from '../vendor/three.mjs';
+import { loadPartModel } from './gltf-loader.js';
+import { COLUMNS, gridBounds, PITCH, PLOT_SIZE, ROWS, plotCenter } from './city-grid.js';
+
+const TIER_COLORS = {
+  starter: 0x2c6e5a,
+  standard: 0x9b5c22,
+  showcase: 0x6f3255,
+};
+
+const PRESETS = {
+  skyline: { pos: [-78, 66, -138], target: [-185, 24, -168] },
+  avenue: { pos: [-260, 12, -168], target: [-155, 28, -168] },
+  high: { pos: [35, 165, 10], target: [-140, 18, -140] },
+  belfry: { pos: [-95, 36, -92], target: [-147, 34, -147] },
+};
+
+export function createCityViewer({ container, plateLayer, onSelect }) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xede7dc);
+  scene.fog = new THREE.Fog(0xede7dc, 260, 920);
+
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 2400);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  const hemi = new THREE.HemisphereLight(0xf6f0e4, 0x8e8679, 0.92);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.35);
+  sun.position.set(160, 210, 140);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -280;
+  sun.shadow.camera.right = 280;
+  sun.shadow.camera.top = 280;
+  sun.shadow.camera.bottom = -280;
+  sun.shadow.camera.near = 20;
+  sun.shadow.camera.far = 900;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+
+  const bounds = gridBounds();
+  const deckW = bounds.maxX - bounds.minX + 24;
+  const deckD = bounds.maxZ - bounds.minZ + 24;
+  const deck = new THREE.Mesh(
+    new THREE.BoxGeometry(deckW, 1.2, deckD),
+    new THREE.MeshStandardMaterial({ color: 0x3b3d40, roughness: 0.88, metalness: 0.05 }),
+  );
+  deck.position.set(0, -0.6, 0);
+  deck.receiveShadow = true;
+  scene.add(deck);
+
+  const harbor = new THREE.Mesh(
+    new THREE.PlaneGeometry(2400, 2400),
+    new THREE.MeshStandardMaterial({ color: 0x223b4c, roughness: 0.22, metalness: 0.14 }),
+  );
+  harbor.rotation.x = -Math.PI / 2;
+  harbor.position.y = -1.3;
+  scene.add(harbor);
+
+  // Subtle architectural lot pads for all 120 grid slots
+  const padGeo = new THREE.BoxGeometry(PLOT_SIZE, 0.16, PLOT_SIZE);
+  const openPadMat = new THREE.MeshStandardMaterial({ color: 0xd9d1c2, roughness: 0.88 });
+  const builtPadMat = new THREE.MeshStandardMaterial({ color: 0xc8bfae, roughness: 0.82 });
+  const padMeshes = new Map();
+  for (let n = 1; n <= COLUMNS * ROWS; n++) {
+    const id = `p${String(n).padStart(3, '0')}`;
+    const c = plotCenter(id);
+    const pad = new THREE.Mesh(padGeo, openPadMat);
+    pad.position.set(c.x, -0.08, c.z);
+    pad.receiveShadow = true;
+    pad.userData = { id, kind: 'pad' };
+    scene.add(pad);
+    padMeshes.set(id, pad);
+  }
+
+  let mode = 'orbit';
+  let dusk = false;
+  let selectedId = null;
+  let target = new THREE.Vector3(...PRESETS.skyline.target);
+  let sphRadius = 158;
+  let sphTheta = Math.atan2(PRESETS.skyline.pos[0] - target.x, PRESETS.skyline.pos[2] - target.z);
+  let sphPhi = Math.acos(THREE.MathUtils.clamp((PRESETS.skyline.pos[1] - target.y) / sphRadius, -0.98, 0.98));
+
+  const walkPos = new THREE.Vector3(-252, 2.2, -168);
+  let walkYaw = -Math.PI / 2;
+  let walkPitch = 0.16;
+
+  const builtGroups = new Map();
+  const openWireframes = new Map();
+  const plateEls = new Map();
+  const pickTargets = [];
+  const keys = new Set();
+
+  function syncCamera() {
+    if (mode === 'orbit') {
+      const sinP = Math.sin(sphPhi);
+      camera.position.set(
+        target.x + sphRadius * sinP * Math.sin(sphTheta),
+        Math.max(1.6, target.y + sphRadius * Math.cos(sphPhi)),
+        target.z + sphRadius * sinP * Math.cos(sphTheta),
+      );
+      camera.lookAt(target);
+    } else {
+      camera.position.copy(walkPos);
+      const look = new THREE.Vector3(
+        walkPos.x + Math.sin(walkYaw) * Math.cos(walkPitch) * 20,
+        walkPos.y + Math.sin(walkPitch) * 20,
+        walkPos.z + Math.cos(walkYaw) * Math.cos(walkPitch) * 20,
+      );
+      camera.lookAt(look);
+    }
+  }
+
+  function setLighting(isDusk) {
+    dusk = Boolean(isDusk);
+    if (dusk) {
+      scene.background.setHex(0x161d2b);
+      scene.fog.color.setHex(0x161d2b);
+      hemi.color.setHex(0x6d82b0);
+      hemi.groundColor.setHex(0x1a1e28);
+      hemi.intensity = 0.55;
+      sun.color.setHex(0xffb470);
+      sun.intensity = 0.72;
+      renderer.toneMappingExposure = 1.0;
+    } else {
+      scene.background.setHex(0xede7dc);
+      scene.fog.color.setHex(0xede7dc);
+      hemi.color.setHex(0xf6f0e4);
+      hemi.groundColor.setHex(0x8e8679);
+      hemi.intensity = 0.92;
+      sun.color.setHex(0xfff1dc);
+      sun.intensity = 2.35;
+      renderer.toneMappingExposure = 1.08;
+    }
+  }
+
+  function resize() {
+    const w = Math.max(320, container.clientWidth);
+    const h = Math.max(320, container.clientHeight);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+
+  function makePlate(item) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'maker-plate';
+    btn.dataset.id = item.id;
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'plate-title';
+    titleSpan.textContent = `${item.id.toUpperCase()} · ${item.part?.title ?? item.title}`;
+    const makerSpan = document.createElement('span');
+    makerSpan.className = 'plate-maker';
+    makerSpan.textContent = item.builder ? `by ${item.builder}` : 'Seed';
+    btn.append(titleSpan, makerSpan);
+    btn.addEventListener('click', () => {
+      selectItem(item.id);
+      onSelect?.(item.id);
+    });
+    plateLayer.appendChild(btn);
+    return btn;
+  }
+
+  function selectItem(id) {
+    selectedId = id;
+    for (const [k, el] of plateEls.entries()) {
+      el.classList.toggle('is-selected', k === id);
+    }
+    for (const [k, wf] of openWireframes.entries()) {
+      wf.material.opacity = k === id ? 0.92 : 0.42;
+    }
+  }
+
+  async function loadIndex(index) {
+    const builtItems = [];
+    for (const item of index.items) {
+      const c = plotCenter(item.id);
+      if (!c) continue;
+      if (item.built && item.part?.gltfUrl) {
+        builtItems.push(item);
+        const pad = padMeshes.get(item.id);
+        if (pad) pad.material = builtPadMat;
+        try {
+          const model = await loadPartModel(item.part.gltfUrl);
+          model.position.set(c.x, 0, c.z);
+          model.userData = { id: item.id, kind: 'built' };
+          model.traverse((obj) => {
+            if (obj.isMesh) {
+              obj.userData = { id: item.id, kind: 'built' };
+              pickTargets.push(obj);
+            }
+          });
+          scene.add(model);
+          builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 36 });
+          plateEls.set(item.id, makePlate(item));
+        } catch (err) {
+          console.error(`Failed loading ${item.id}:`, err);
+        }
+      } else {
+        const hb = item.height_band ?? { min_m: 18, max_m: 42 };
+        const h = (hb.min_m + hb.max_m) * 0.5;
+        const box = new THREE.BoxGeometry(27, h, 27);
+        const edges = new THREE.EdgesGeometry(box);
+        const mat = new THREE.LineBasicMaterial({
+          color: TIER_COLORS[item.tier] ?? 0x2c6e5a,
+          transparent: true,
+          opacity: 0.42,
+        });
+        const line = new THREE.LineSegments(edges, mat);
+        line.position.set(c.x, h * 0.5, c.z);
+        scene.add(line);
+        openWireframes.set(item.id, line);
+
+        const hit = new THREE.Mesh(
+          new THREE.BoxGeometry(27, 4, 27),
+          new THREE.MeshBasicMaterial({ visible: false }),
+        );
+        hit.position.set(c.x, 2, c.z);
+        hit.userData = { id: item.id, kind: 'open' };
+        scene.add(hit);
+        pickTargets.push(hit);
+      }
+    }
+    if (builtItems.length > 0) {
+      focusPreset('skyline');
+    }
+  }
+
+  function focusPreset(name) {
+    const p = PRESETS[name] ?? PRESETS.skyline;
+    mode = 'orbit';
+    target.set(...p.target);
+    const off = new THREE.Vector3(...p.pos).sub(target);
+    sphRadius = off.length();
+    sphTheta = Math.atan2(off.x, off.z);
+    sphPhi = Math.acos(THREE.MathUtils.clamp(off.y / sphRadius, -0.98, 0.98));
+    syncCamera();
+  }
+
+  function focusPlot(id) {
+    const c = plotCenter(id);
+    if (!c) return;
+    const entry = builtGroups.get(id);
+    const h = entry ? entry.height : 30;
+    mode = 'orbit';
+    target.set(c.x, h * 0.45, c.z);
+    sphRadius = Math.max(58, h * 1.55);
+    sphPhi = 1.12;
+    syncCamera();
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode === 'walk' ? 'walk' : 'orbit';
+    if (mode === 'walk') {
+      walkPos.set(-252, 2.2, -168);
+      walkYaw = Math.PI * 0.45;
+      walkPitch = 0.14;
+    }
+    syncCamera();
+  }
+
+  function setVisibleIds(visibleSet) {
+    for (const [id, entry] of builtGroups.entries()) {
+      const show = !visibleSet || visibleSet.has(id);
+      entry.group.visible = show;
+      const plate = plateEls.get(id);
+      if (plate) plate.style.display = show ? '' : 'none';
+    }
+  }
+
+  function stepWalk(forward, strafe) {
+    const fwdX = Math.sin(walkYaw);
+    const fwdZ = Math.cos(walkYaw);
+    const rightX = Math.cos(walkYaw);
+    const rightZ = -Math.sin(walkYaw);
+    walkPos.x = THREE.MathUtils.clamp(walkPos.x + fwdX * forward + rightX * strafe, bounds.minX + 6, bounds.maxX - 6);
+    walkPos.z = THREE.MathUtils.clamp(walkPos.z + fwdZ * forward + rightZ * strafe, bounds.minZ + 6, bounds.maxZ - 6);
+    syncCamera();
+  }
+
+  // Pointer orbit / look + click picking
+  let dragging = false;
+  let moved = false;
+  let lastX = 0;
+  let lastY = 0;
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    moved = false;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    renderer.domElement.setPointerCapture(e.pointerId);
+  });
+
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    if (Math.hypot(dx, dy) > 3) moved = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    if (mode === 'orbit') {
+      sphTheta -= dx * 0.006;
+      sphPhi = THREE.MathUtils.clamp(sphPhi - dy * 0.005, 0.18, Math.PI * 0.48);
+    } else {
+      walkYaw -= dx * 0.005;
+      walkPitch = THREE.MathUtils.clamp(walkPitch - dy * 0.004, -0.45, 0.85);
+    }
+    syncCamera();
+  });
+
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    dragging = false;
+    if (!moved) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(pickTargets, false);
+      if (hits.length > 0 && hits[0].object.userData?.id) {
+        const hitId = hits[0].object.userData.id;
+        selectItem(hitId);
+        onSelect?.(hitId);
+      }
+    }
+  });
+
+  renderer.domElement.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (mode === 'orbit') {
+      sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 28, 520);
+      syncCamera();
+    } else {
+      stepWalk(-Math.sign(e.deltaY) * 6, 0);
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    keys.add(e.code);
+  });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('resize', resize);
+
+  const proj = new THREE.Vector3();
+  function updatePlates() {
+    const w = renderer.domElement.clientWidth;
+    const h = renderer.domElement.clientHeight;
+    for (const [id, entry] of builtGroups.entries()) {
+      const el = plateEls.get(id);
+      if (!el || !entry.group.visible) continue;
+      proj.set(entry.center.x, entry.height + 5, entry.center.z).project(camera);
+      if (proj.z > 1 || proj.z < -1) {
+        el.style.opacity = '0';
+        continue;
+      }
+      const x = (proj.x * 0.5 + 0.5) * w;
+      const y = (-proj.y * 0.5 + 0.5) * h;
+      el.style.opacity = '1';
+      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
+  }
+
+  let raf = 0;
+  function tick() {
+    if (mode === 'walk') {
+      const spd = 1.4;
+      if (keys.has('KeyW') || keys.has('ArrowUp')) stepWalk(spd, 0);
+      if (keys.has('KeyS') || keys.has('ArrowDown')) stepWalk(-spd, 0);
+      if (keys.has('KeyA') || keys.has('ArrowLeft')) stepWalk(0, -spd);
+      if (keys.has('KeyD') || keys.has('ArrowRight')) stepWalk(0, spd);
+    }
+    renderer.render(scene, camera);
+    updatePlates();
+    raf = requestAnimationFrame(tick);
+  }
+
+  resize();
+  syncCamera();
+  tick();
+
+  return {
+    loadIndex,
+    focusPreset,
+    focusPlot,
+    setMode,
+    setLighting,
+    setVisibleIds,
+    selectItem,
+    stepWalk,
+    dispose() {
+      cancelAnimationFrame(raf);
+      renderer.dispose();
+    },
+  };
+}

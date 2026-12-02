@@ -1,0 +1,17 @@
+# Reproducible Rung 1 sandbox image for orchard-parts: minimal pinned Node 22 runtime.
+# Runs the pure-Node deterministic glTF bundle verifier with --network=none and zero secrets.
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl xz-utils \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN test "$(dpkg --print-architecture)" = amd64 \
+  && curl -fsSL -o /tmp/node.tar.xz "https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-x64.tar.xz" \
+  && echo "22982235e1b71fa8850f82edd09cdae7e3f32df1764a9ec298c72d25ef2c164f  /tmp/node.tar.xz" | sha256sum -c - \
+  && tar -xJf /tmp/node.tar.xz --strip-components=1 -C /usr/local \
+  && rm /tmp/node.tar.xz
+
+ENV PATH="/usr/local/bin:/usr/bin:/bin"
+USER 65532:65532
+WORKDIR /tmp

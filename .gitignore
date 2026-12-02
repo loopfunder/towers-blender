@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.log
+*.blend1
+.desk-kit-sync/
+.kit-test-*/
+.sandbox-test-*/
+__pycache__/

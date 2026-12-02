@@ -1,0 +1,199 @@
+# Builds the towers-blender sandbox image, publishes it to this repository's container package, and
+# checks all seed part bundles inside the image by digest with the exact limits from desk/project.json.
+# Run by hand only. Pin the resulting digest in desk/project.json in a reviewed commit before opening.
+name: sandbox-image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'Pinned image to test without rebuilding (name@sha256:...); empty to build'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandbox-image
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ inputs.image == '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and push by digest
+        id: push
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          name=ghcr.io/loopfunder/towers-blender-sandbox
+          docker build --pull --platform linux/amd64 \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            -f Dockerfile.sandbox -t "$name:v1" .
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker push "$name:v1"
+          docker logout ghcr.io
+          ref="$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$name:v1" | grep "^$name@sha256:" | head -1)"
+          [[ "$ref" =~ ^ghcr\.io/loopfunder/towers-blender-sandbox@sha256:[0-9a-f]{64}$ ]]
+          image="$name:v1@${ref#*@}"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "Pushed $image" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  seeds:
+    needs: build
+    if: ${{ always() && (needs.build.result == 'success' || inputs.image != '') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pull the image by digest
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          IMAGE: ${{ inputs.image != '' && inputs.image || needs.build.outputs.image }}
+        run: |
+          set -euo pipefail
+          [[ "$IMAGE" =~ ^ghcr\.io/loopfunder/towers-blender-sandbox(:[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$ ]]
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker pull --quiet "$IMAGE"
+          docker logout ghcr.io
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Verify each seed bundle inside the sandbox with project limits
+        run: |
+          set -euo pipefail
+          fail=0
+          for dir in parts/p*/; do
+            id="$(basename "$dir")"
+            work="$RUNNER_TEMP/seed-$id"
+            mkdir -p "$work/input" "$work/out"
+            cp "$dir/part.gltf" "$dir/part.json" "$work/input/"
+            chmod -R a-w "$work/input"
+            chmod 777 "$work/out"
+            start=$(date +%s)
+            set +e
+            timeout --signal=KILL 25s docker run --rm --init --network=none --read-only --cap-drop=ALL \
+              --security-opt=no-new-privileges:true --user=65532:65532 --pids-limit=64 --cpus=2 \
+              --memory=512m --memory-swap=512m --tmpfs=/tmp:rw,noexec,nosuid,size=64m \
+              --mount "type=bind,source=$work/input,target=/work/input,readonly" \
+              --mount "type=bind,source=$GITHUB_WORKSPACE,target=/work/base,readonly" \
+              --mount "type=bind,source=$work/out,target=/work/out" \
+              -e DESK_SANDBOX=1 -e "DESK_ITEM_ID=$id" -e DESK_BUNDLE_SHA256= -e DESK_STAGE=tower-part \
+              -e HOME=/tmp -e TMPDIR=/tmp \
+              "$IMAGE" node /work/base/tools/desk-check/sandbox-entry.mjs > "$work/log.txt" 2>&1
+            code=$?
+            set -e
+            echo "== $id exit $code in $(( $(date +%s) - start ))s" | tee -a "$GITHUB_STEP_SUMMARY"
+            head -c 2000 "$work/log.txt" || true
+            cat "$work/out/sandbox-verdict.json" | tee -a "$GITHUB_STEP_SUMMARY" || true
+            if [ "$code" != 0 ] || ! node -e 'const v=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.exit(v.accepted===true&&v.stage==="tower-part"?0:1)' "$work/out/sandbox-verdict.json"; then
+              fail=1
+            fi
+          done
+          exit $fail
+
+  limits:
+    needs: build
+    if: ${{ always() && (needs.build.result == 'success' || inputs.image != '') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pull the image by digest
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          IMAGE: ${{ inputs.image != '' && inputs.image || needs.build.outputs.image }}
+        run: |
+          set -euo pipefail
+          [[ "$IMAGE" =~ ^ghcr\.io/loopfunder/towers-blender-sandbox(:[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$ ]]
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker pull --quiet "$IMAGE"
+          docker logout ghcr.io
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Hostile programs hit the sandbox limits
+        run: |
+          cat > "$RUNNER_TEMP/limits.mjs" <<'JS'
+          import { mkdirSync, mkdtempSync, readFileSync, existsSync, chmodSync } from 'node:fs';
+          import { join } from 'node:path';
+          import { buildDockerArgs, runBoundedProcess } from './tools/desk-check/sandbox.mjs';
+          import { loadProject } from './tools/desk-check/lib/common.mjs';
+          const base = loadProject('desk/project.json');
+          const cases = [
+            ['infinite loop', ['node', '-e', 'for(;;){}'], 20000],
+            ['memory hog', ['node', '-e', 'const a=[];for(;;)a.push(Buffer.alloc(64*1024*1024,1))'], 60000],
+            ['fork bomb', ['sh', '-c', 'i=0; while :; do sleep 300 & i=$((i+1)); [ $((i % 50)) = 0 ] && echo spawned $i; done'], 20000],
+            ['output flood', ['node', '-e', 'for(;;)process.stdout.write("x".repeat(65536))'], 60000],
+            ['environment', ['node', '-e', 'require("fs").writeFileSync("/work/out/env.json",JSON.stringify(Object.keys(process.env)))'], 30000],
+            ['network', ['node', '-e', 'const n=require("net");const s=n.connect(443,"140.82.112.3");s.on("connect",()=>{require("fs").writeFileSync("/work/out/net.txt","CONNECTED");process.exit(0)});s.on("error",e=>{require("fs").writeFileSync("/work/out/net.txt","ERR "+e.code);process.exit(0)});setTimeout(()=>{require("fs").writeFileSync("/work/out/net.txt","TIMEOUT");process.exit(0)},5000)'], 30000],
+            ['dns', ['node', '-e', 'require("dns").lookup("github.com",(e,a)=>{require("fs").writeFileSync("/work/out/dns.txt",e?"ERR "+e.code:"RESOLVED "+a)})'], 30000],
+            ['write base', ['node', '-e', 'try{require("fs").writeFileSync("/work/base/pwned","x");require("fs").writeFileSync("/work/out/base.txt","WROTE")}catch(e){require("fs").writeFileSync("/work/out/base.txt","ERR "+e.code)}'], 30000],
+            ['docker socket', ['node', '-e', 'require("fs").writeFileSync("/work/out/sock.txt",String(require("fs").existsSync("/var/run/docker.sock")))'], 30000],
+          ];
+          let bad = 0;
+          for (const [label, command, timeoutMs] of cases) {
+            const dir = mkdtempSync(join(process.env.RUNNER_TEMP, 'lim-'));
+            const input = join(dir, 'input'), out = join(dir, 'out');
+            mkdirSync(input); mkdirSync(out); chmodSync(out, 0o733);
+            const project = { ...base, sandbox: { ...base.sandbox, image: process.env.IMAGE, command } };
+            const name = 'lim-' + Math.random().toString(16).slice(2, 10);
+            const args = buildDockerArgs({ project, inputDir: input, baseDir: process.cwd(), outDir: out, itemId: 'p004', bundleSha256: '0'.repeat(64), containerName: name });
+            const t0 = Date.now();
+            const r = await runBoundedProcess({ command: 'docker', args, env: { PATH: process.env.PATH }, cwd: dir, timeoutMs, maxOutputBytes: base.sandbox.max_output_bytes, containerName: name });
+            const read = (f) => existsSync(join(out, f)) ? readFileSync(join(out, f), 'utf8') : '';
+            const detail = { env: read('env.json'), net: read('net.txt'), dns: read('dns.txt'), base: read('base.txt'), sock: read('sock.txt') };
+            const left = Number(String(require_ps(name)));
+            console.log(`${label}: ok=${r.ok} budget=${r.budget} code=${r.code} ${((Date.now() - t0) / 1000).toFixed(1)}s out=${r.outputBytes}B ${JSON.stringify(detail)} leftover=${left}`);
+            const fail =
+              (label === 'infinite loop' && r.budget !== 'timeout') ||
+              (label === 'memory hog' && r.budget !== 'resource_limit') ||
+              (label === 'output flood' && r.budget !== 'output_limit') ||
+              (label === 'fork bomb' && r.ok) ||
+              (label === 'environment' && /GITHUB|ACTIONS|RUNNER|TOKEN/.test(detail.env)) ||
+              (label === 'network' && detail.net === 'CONNECTED') ||
+              (label === 'dns' && detail.dns.startsWith('RESOLVED')) ||
+              (label === 'write base' && detail.base === 'WROTE') ||
+              (label === 'docker socket' && detail.sock === 'true') ||
+              left !== 0 || existsSync(join(process.cwd(), 'pwned'));
+            if (fail) { bad++; console.log(`  FAILED: ${label}`); }
+          }
+          function require_ps(name) {
+            const { spawnSync } = process.getBuiltinModule('node:child_process');
+            return spawnSync('docker', ['ps', '-q', '--filter', `name=${name}`], { encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean).length;
+          }
+          process.exitCode = bad ? 1 : 0;
+          JS
+          cp "$RUNNER_TEMP/limits.mjs" ./limits-run.mjs
+          node ./limits-run.mjs

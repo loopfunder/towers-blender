@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City of Towers in Blender</title>
+  <link rel="stylesheet" href="./src/desk-kit.css">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">City of Towers in Blender</div>
+    <nav class="nav-links">
+      <a href="#city-model">City model</a>
+      <a href="#plots">All 40 plots</a>
+      <a href="#credits">Credits</a>
+      <a href="./MIGRATION.md">Coexistence</a>
+      <a href="./CONTRIBUTING.md">Contribute</a>
+      <a href="./docs/FORMAT.md">Format</a>
+      <a href="./docs/QUALITY.md">Quality floor</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Collaborative Architectural City</p>
+      <h1>One shared skyline, modelled in Blender.</h1>
+      <p>
+        The same 12 by 10 grid of 30 metre city lots and 12 metre avenues as the original City of Towers,
+        now built from Blender-modelled glTF 2.0 buildings with arches, ribs, domes, glass, and metalwork.
+        The original box city stays live and credited alongside this project.
+      </p>
+      <div id="city-stats" class="stats-pill">Loading city index...</div>
+    </div>
+    <picture>
+      <source media="(max-width: 640px)" srcset="./shots/world-mobile.jpg">
+      <img class="hero-shot" src="./shots/world.jpg" alt="Six Blender-modelled architectural towers on the City of Towers grid">
+    </picture>
+  </section>
+
+  <main id="city-model" class="workspace">
+    <section class="viewer-card">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button id="mode-orbit" class="btn is-active" type="button">Orbit</button>
+          <button id="mode-walk" class="btn" type="button">Walk avenues</button>
+          <button id="sky-toggle" class="btn" type="button">Dusk sky</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn" type="button" data-preset="skyline">Skyline</button>
+          <button class="btn" type="button" data-preset="avenue">Avenue</button>
+          <button class="btn" type="button" data-preset="belfry">Belfry</button>
+          <button class="btn" type="button" data-preset="high">Overview</button>
+        </div>
+        <div id="walk-controls" class="toolbar-group" hidden>
+          <button class="btn" type="button" data-step="8,0">Step forward</button>
+          <button class="btn" type="button" data-step="-8,0">Step back</button>
+          <button class="btn" type="button" data-step="0,-6">Left</button>
+          <button class="btn" type="button" data-step="0,6">Right</button>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div id="stage"></div>
+        <div id="plate-layer"></div>
+      </div>
+
+      <div id="replay-bar" class="replay-bar" hidden>
+        <button id="replay-play" class="btn" type="button">Play build</button>
+        <input id="replay-range" type="range" min="0" max="6" value="6" aria-label="Build timeline">
+        <span id="replay-caption">All towers shown</span>
+      </div>
+
+      <div class="live-strip">
+        <label><input id="live-toggle" type="checkbox"> Live desk activity</label>
+        <label><input id="presence-toggle" type="checkbox"> Share live presence</label>
+        <span id="live-status">Live desk feed paused</span>
+      </div>
+    </section>
+
+    <aside id="inspector" class="inspector" aria-live="polite">
+      <p>Select any tower or open lot outline to inspect its dimensions and ticket.</p>
+    </aside>
+  </main>
+
+  <section id="plots" class="section">
+    <div class="section-head">
+      <h2>Opening 40 plots</h2>
+      <label>
+        Filter:
+        <select id="tier-filter">
+          <option value="all">All 40 plots</option>
+          <option value="built">Built towers</option>
+          <option value="open">Open tickets</option>
+          <option value="starter">Starter (light effort)</option>
+          <option value="standard">Standard (standard effort)</option>
+          <option value="showcase">Showcase (heavy effort)</option>
+        </select>
+      </label>
+    </div>
+    <div id="plot-list" class="plot-grid"></div>
+  </section>
+
+  <section id="credits" class="section">
+    <div class="section-head">
+      <h2>City credits</h2>
+    </div>
+    <div class="credits-grid">
+      <div class="credits-box">
+        <h3>Blender City builders</h3>
+        <ul id="credits-list"></ul>
+      </div>
+      <div class="credits-box">
+        <h3>Founding Box-City builders</h3>
+        <p>The original City of Towers stays live and credited. Early builders carry permanent recognition across both cities.</p>
+        <ul id="box-credits-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

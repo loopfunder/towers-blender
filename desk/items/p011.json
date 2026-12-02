@@ -1,0 +1,84 @@
+{
+  "item_id": "p011",
+  "title": "Five-Eave Timber Pagoda",
+  "brief": "A five-storey timber and tiled civic pagoda featuring upturned curved roof eaves, bracketed dougong galleries, bevelled red-lacquer columns, and a turned bronze finial.\n\nModel this building in Blender 4 or newer in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) for grid plot p011 (row 1, column 11, world centre X = 189 m, Z = -189 m). Fit inside X [-14.5..14.5] m, Z [-14.5..14.5] m, and height band 34 to 68 m. Submit a Rung 1 text bundle inside parts/p011/ containing only part.gltf (embedded glTF 2.0 JSON with base64 data URIs and no external URIs) and part.json (title, one-line note, CC0-1.0 or CC-BY-4.0 licence, tool and version), 2 files and at most 2 MiB total. Verify locally with: node tools/desk-check/local.mjs parts/p011\n\nCredit: your handle appears on this tower's brass plaque in the city and in the city's credits list.",
+  "acceptance": "Automatic Rung 1 standard check: pure-Node bundle gate (only parts/p011/part.gltf and part.json, <= 2 MiB, no external URIs), strict glTF 2.0 JSON (only KHR_texture_transform / KHR_materials_emissive_strength allowed; 0 cameras, lights, skins, animations; 1 scene), 8000 to 30000 unique triangles, fits 29 x 29 m buildable footprint and 34 to 68 m height band, rests on plot plinth Y = 0.0 m within 20 mm with all islands connected, <= 2% degenerate or duplicate triangles, >= 3 PBR materials, embedded PNG/JPEG textures <= 1024 px, >= 15% off-axis normal area and >= 24 distinct face normals, and geometric distinctness >= 0.06.",
+  "slot_path": "parts/p011",
+  "slot_kind": "bundle",
+  "check_kind": "auto",
+  "points": 3,
+  "depends_on": [],
+  "spec": {
+    "family": "five-tier-pagoda",
+    "tier": "standard",
+    "plot_center": [
+      189,
+      0,
+      -189
+    ],
+    "grid": {
+      "row": 0,
+      "col": 10
+    },
+    "ground_plane": {
+      "axis": "y",
+      "value": 0,
+      "label": "plot plinth Y = 0.0 m"
+    },
+    "height_band": {
+      "min_m": 34,
+      "max_m": 68
+    },
+    "tolerance_m": 0.02,
+    "envelope": {
+      "min": [
+        -14.5,
+        -0.01,
+        -14.5
+      ],
+      "max": [
+        14.5,
+        68.02,
+        14.5
+      ]
+    },
+    "limits": {
+      "min_triangles": 8000,
+      "max_triangles": 30000,
+      "max_vertices": 100000,
+      "min_parts": 6,
+      "min_materials": 3,
+      "min_surface_area_m2": 600,
+      "min_extent_m": [
+        10,
+        34,
+        10
+      ],
+      "max_degenerate_ratio": 0.02,
+      "min_off_axis_area_share": 0.15,
+      "min_distinct_normals": 24,
+      "max_texture_dim": 1024,
+      "max_files": 2,
+      "max_bytes": 2097152,
+      "min_distance": 0.06
+    }
+  },
+  "detail": {
+    "summary": "A five-storey timber and tiled civic pagoda featuring upturned curved roof eaves, bracketed dougong galleries, bevelled red-lacquer columns, and a turned bronze finial.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 40,
+      "model": "standard",
+      "why": "Curved upturned eaves arrayed across five decreasing tiers showcase curve-based Blender work."
+    },
+    "preview": "thumbs/slot-p011.svg",
+    "needs": [
+      "Blender 4 or newer (export an embedded glTF 2.0 bundle via tools/blender/export_part.py).",
+      "Plot footprint in plot-local metres (Y up): X [-14.5..14.5], Z [-14.5..14.5] m; height 34 to 68 m.",
+      "Triangle budget (standard): 8000 to 30000 unique triangles, >= 6 parts, >= 3 PBR materials.",
+      "Not-blocky floor: >= 15% off-axis area (> 5 deg) and >= 24 face normals.",
+      "Five receding storeys with curved upturned tile roofs, bracket galleries, and turned spire finial.",
+      "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
+    ]
+  }
+}

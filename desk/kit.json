@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "catalog": "parts",
+  "index": "parts/index.json",
+  "checker": "tower-part.mjs",
+  "stage": "tower-part",
+  "registry": "build-parts-index.mjs",
+  "slotKind": "bundle",
+  "probeFile": "part.json",
+  "seedIds": [
+    "p001",
+    "p002",
+    "p003",
+    "p013",
+    "p014",
+    "p015"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "vendor",
+    "parts",
+    "LICENSE",
+    "LICENSE-ASSETS"
+  ]
+}

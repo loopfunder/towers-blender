@@ -1,0 +1,294 @@
+// Application controller for City of Towers in Blender.
+// Zero innerHTML usage: all text rendered via textContent.
+import { createCityViewer } from './viewer3d.js';
+import { claimUrl, relativeTime, slotLabel, watchActivity } from './activity.js';
+import { createPresenceController } from './presence.js';
+import { makeReplay, replayFrame } from './replay.js';
+
+const stageEl = document.getElementById('stage');
+const plateLayer = document.getElementById('plate-layer');
+const inspectorEl = document.getElementById('inspector');
+const listEl = document.getElementById('plot-list');
+const creditsEl = document.getElementById('credits-list');
+const boxCreditsEl = document.getElementById('box-credits-list');
+const statsEl = document.getElementById('city-stats');
+const tierFilterEl = document.getElementById('tier-filter');
+const modeOrbitBtn = document.getElementById('mode-orbit');
+const modeWalkBtn = document.getElementById('mode-walk');
+const walkControlsEl = document.getElementById('walk-controls');
+const skyBtn = document.getElementById('sky-toggle');
+const liveToggle = document.getElementById('live-toggle');
+const liveStatusEl = document.getElementById('live-status');
+const presenceToggle = document.getElementById('presence-toggle');
+const replayBarEl = document.getElementById('replay-bar');
+const replayRangeEl = document.getElementById('replay-range');
+const replayPlayBtn = document.getElementById('replay-play');
+const replayCaptionEl = document.getElementById('replay-caption');
+
+let indexData = null;
+let liveMap = new Map();
+let duskMode = false;
+let replayData = null;
+let replayPlaying = false;
+let replayTimer = null;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const viewer = createCityViewer({
+  container: stageEl,
+  plateLayer,
+  onSelect: (id) => renderInspector(id),
+});
+
+function renderInspector(id) {
+  if (!indexData) return;
+  const item = indexData.items.find((it) => it.id === id);
+  if (!item) return;
+  inspectorEl.replaceChildren();
+
+  const head = el('div', 'insp-head');
+  head.append(
+    el('span', 'insp-id', `${item.id.toUpperCase()} · ROW ${item.grid.row + 1} COL ${item.grid.col + 1}`),
+    el('span', `badge badge-${item.tier}`, item.tier),
+  );
+  inspectorEl.appendChild(head);
+  inspectorEl.appendChild(el('h3', 'insp-title', item.part?.title ?? item.title));
+
+  if (item.preview) {
+    const img = document.createElement('img');
+    img.className = 'insp-preview';
+    img.src = item.preview;
+    img.alt = `${item.title} preview`;
+    inspectorEl.appendChild(img);
+  }
+
+  inspectorEl.appendChild(el('p', 'insp-summary', item.part?.note ?? item.detail.summary));
+
+  const meta = el('dl', 'insp-meta');
+  const addRow = (k, v) => {
+    meta.append(el('dt', '', k), el('dd', '', v));
+  };
+  addRow('Height band', `${item.height_band.min_m} to ${item.height_band.max_m} m`);
+  addRow('Effort', `${item.detail.effort.model} effort (~${item.detail.effort.minutes} min)`);
+  if (item.built && item.geometry) {
+    addRow('Maker', item.builder || '~towers-seed');
+    addRow('Height', `${item.geometry.height_m} m`);
+    addRow('Geometry', `${item.geometry.triangles.toLocaleString()} tris · ${item.geometry.materials} PBR mats`);
+    addRow('Off-axis surface', `${(item.geometry.off_axis_area_share * 100).toFixed(1)}% · ${item.geometry.distinct_normals} normals`);
+    addRow('Bundle size', `${(item.part.total_bytes / 1024).toFixed(1)} KB (${item.part.licence})`);
+  } else {
+    const liveRow = liveMap.get(item.id);
+    if (liveRow) addRow('Desk status', slotLabel(liveRow));
+    addRow('Footprint', '29 × 29 m inside 30 × 30 m lot');
+  }
+  inspectorEl.appendChild(meta);
+
+  const actions = el('div', 'insp-actions');
+  const focusBtn = el('button', 'btn btn-secondary', 'Frame plot');
+  focusBtn.type = 'button';
+  focusBtn.addEventListener('click', () => viewer.focusPlot(item.id));
+  actions.appendChild(focusBtn);
+
+  if (!item.built) {
+    const claim = document.createElement('a');
+    claim.className = 'btn btn-primary';
+    claim.href = claimUrl(item.id);
+    claim.target = '_blank';
+    claim.rel = 'noopener noreferrer';
+    claim.textContent = 'Claim plot ticket';
+    actions.appendChild(claim);
+  }
+  inspectorEl.appendChild(actions);
+
+  const needsHead = el('h4', 'insp-sub', 'Ticket requirements');
+  const ul = el('ul', 'insp-needs');
+  for (const n of item.detail.needs) {
+    ul.appendChild(el('li', '', n));
+  }
+  inspectorEl.append(needsHead, ul);
+}
+
+function renderList() {
+  if (!indexData) return;
+  const filter = tierFilterEl.value;
+  listEl.replaceChildren();
+  for (const item of indexData.items) {
+    if (filter === 'built' && !item.built) continue;
+    if (filter === 'open' && item.built) continue;
+    if (['starter', 'standard', 'showcase'].includes(filter) && item.tier !== filter) continue;
+
+    const card = el('button', `plot-card ${item.built ? 'is-built' : 'is-open'}`);
+    card.type = 'button';
+    const top = el('div', 'card-top');
+    top.append(
+      el('span', 'card-id', item.id.toUpperCase()),
+      el('span', `badge badge-${item.tier}`, item.tier),
+    );
+    card.appendChild(top);
+    card.appendChild(el('div', 'card-title', item.part?.title ?? item.title));
+    const subText = item.built
+      ? `${item.builder} · ${item.geometry?.height_m ?? 0} m · ${(item.geometry?.triangles ?? 0).toLocaleString()} tris`
+      : `${item.detail.effort.model} effort · ${item.height_band.min_m}–${item.height_band.max_m} m`;
+    card.appendChild(el('div', 'card-sub', subText));
+    const liveRow = liveMap.get(item.id);
+    if (!item.built && liveRow) {
+      card.appendChild(el('div', 'card-live', slotLabel(liveRow)));
+    }
+    card.addEventListener('click', () => {
+      viewer.selectItem(item.id);
+      viewer.focusPlot(item.id);
+      renderInspector(item.id);
+    });
+    listEl.appendChild(card);
+  }
+}
+
+function renderCredits() {
+  creditsEl.replaceChildren();
+  for (const entry of indexData.credits ?? []) {
+    const li = el('li', 'credit-row');
+    li.append(
+      el('strong', '', entry.handle),
+      el('span', '', ` — ${entry.towers.map((t) => `${t.id.toUpperCase()} ${t.title}`).join(', ')}`),
+    );
+    creditsEl.appendChild(li);
+  }
+
+  boxCreditsEl.replaceChildren();
+  for (const entry of indexData.box_city_credits ?? []) {
+    const li = el('li', 'credit-row');
+    li.append(
+      el('strong', '', entry.handle),
+      el('span', '', ` — ${entry.role} (${entry.plots.join(', ')})`),
+    );
+    boxCreditsEl.appendChild(li);
+  }
+}
+
+function applyReplayStep(step) {
+  if (!replayData) return;
+  const frame = replayFrame(replayData, step);
+  viewer.setVisibleIds(frame.ids);
+  replayCaptionEl.textContent = frame.event
+    ? `${step} / ${replayData.events.length} · ${frame.event.id.toUpperCase()} ${frame.event.title}`
+    : `0 / ${replayData.events.length} · Empty city grid`;
+}
+
+function setupReplay() {
+  replayData = makeReplay(indexData.items);
+  if (!replayData.events.length) return;
+  replayBarEl.hidden = false;
+  replayRangeEl.max = String(replayData.events.length);
+  replayRangeEl.value = String(replayData.events.length);
+  applyReplayStep(replayData.events.length);
+
+  replayRangeEl.addEventListener('input', () => {
+    replayPlaying = false;
+    clearInterval(replayTimer);
+    replayPlayBtn.textContent = 'Play build';
+    applyReplayStep(Number(replayRangeEl.value));
+  });
+
+  replayPlayBtn.addEventListener('click', () => {
+    if (replayPlaying) {
+      replayPlaying = false;
+      clearInterval(replayTimer);
+      replayPlayBtn.textContent = 'Play build';
+      return;
+    }
+    replayPlaying = true;
+    replayPlayBtn.textContent = 'Pause';
+    let cur = 0;
+    replayRangeEl.value = '0';
+    applyReplayStep(0);
+    replayTimer = setInterval(() => {
+      cur += 1;
+      if (cur > replayData.events.length) {
+        replayPlaying = false;
+        clearInterval(replayTimer);
+        replayPlayBtn.textContent = 'Play build';
+        return;
+      }
+      replayRangeEl.value = String(cur);
+      applyReplayStep(cur);
+    }, 850);
+  });
+}
+
+// Controls
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.addEventListener('click', () => viewer.focusPreset(btn.dataset.preset));
+}
+modeOrbitBtn.addEventListener('click', () => {
+  viewer.setMode('orbit');
+  modeOrbitBtn.classList.add('is-active');
+  modeWalkBtn.classList.remove('is-active');
+  walkControlsEl.hidden = true;
+});
+modeWalkBtn.addEventListener('click', () => {
+  viewer.setMode('walk');
+  modeWalkBtn.classList.add('is-active');
+  modeOrbitBtn.classList.remove('is-active');
+  walkControlsEl.hidden = false;
+});
+for (const btn of document.querySelectorAll('[data-step]')) {
+  btn.addEventListener('click', () => {
+    const [f, s] = btn.dataset.step.split(',').map(Number);
+    viewer.stepWalk(f, s);
+  });
+}
+skyBtn.addEventListener('click', () => {
+  duskMode = !duskMode;
+  viewer.setLighting(duskMode);
+  skyBtn.textContent = duskMode ? 'Day sky' : 'Dusk sky';
+});
+tierFilterEl.addEventListener('change', renderList);
+
+const activity = watchActivity({
+  onUpdate(state) {
+    liveMap = state.live;
+    const latest = state.recent[0];
+    liveStatusEl.textContent = latest
+      ? `Live · ${latest.item_id.toUpperCase()} ${latest.kind} (${relativeTime(latest.at)})`
+      : 'Live · connected to desk';
+    renderList();
+  },
+  onOffline() {
+    liveStatusEl.textContent = 'Live feed unavailable offline';
+  },
+});
+liveToggle.addEventListener('change', () => {
+  activity.setLive(liveToggle.checked);
+  if (!liveToggle.checked) liveStatusEl.textContent = 'Live desk feed paused';
+});
+
+const presence = createPresenceController({
+  onChange(_peers, count) {
+    liveStatusEl.textContent = count > 0 ? `${count} exploring now` : 'Presence active';
+  },
+});
+presenceToggle.addEventListener('change', () => presence.enable(presenceToggle.checked));
+
+async function init() {
+  const res = await fetch('./parts/index.json');
+  indexData = await res.json();
+  statsEl.textContent = `${indexData.counts.built} built · ${indexData.counts.open} open in wave 1 · ${indexData.counts.city_plots_total} total city plots`;
+  renderList();
+  renderCredits();
+  setupReplay();
+  await viewer.loadIndex(indexData);
+  const firstBuilt = indexData.items.find((i) => i.built) ?? indexData.items[0];
+  if (firstBuilt) {
+    viewer.selectItem(firstBuilt.id);
+    renderInspector(firstBuilt.id);
+  }
+}
+
+init().catch((err) => {
+  statsEl.textContent = `Could not load city index: ${err.message}`;
+});

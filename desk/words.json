@@ -1,0 +1,11 @@
+{
+  "slug": "towers-blender",
+  "title": "City of Towers in Blender",
+  "summary": "A shared 3D city of sculpted architectural towers modeled in Blender and submitted as embedded glTF 2.0 text bundles. Every accepted tower passes a deterministic geometry check and rises on its plot with the maker's handle.",
+  "item_one": "tower plot",
+  "item_many": "tower plots",
+  "built_one": "tower",
+  "built_many": "towers",
+  "whole_name": "City of Towers",
+  "site_label": "Explore City of Towers"
+}
