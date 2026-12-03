@@ -324,7 +324,7 @@ const activity = watchActivity({
 });
 liveToggle.addEventListener('change', () => {
   activity.setLive(liveToggle.checked);
-  if (!liveToggle.checked) liveStatusEl.textContent = 'Live desk feed paused';
+  if (!liveToggle.checked) liveStatusEl.textContent = 'Live activity off';
 });
 
 const presence = createPresenceController({
