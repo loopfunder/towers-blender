@@ -55,7 +55,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     new THREE.BoxGeometry(deckW, 1.2, deckD),
     new THREE.MeshStandardMaterial({ color: 0x3b3d40, roughness: 0.88, metalness: 0.05 }),
   );
-  deck.position.set(0, -0.6, 0);
+  deck.position.set(0, -0.68, 0);
   deck.receiveShadow = true;
   scene.add(deck);
 

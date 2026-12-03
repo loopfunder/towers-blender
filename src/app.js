@@ -32,6 +32,25 @@ let replayData = null;
 let replayPlaying = false;
 let replayTimer = null;
 
+function contributorHref(handle, projectSlug = 'towers-blender') {
+  const h = String(handle || '').trim();
+  if (h.startsWith('@') && h.length > 1) return `https://github.com/${encodeURIComponent(h.slice(1))}`;
+  if (h) return `https://loopfunder.com/help-build/${projectSlug}/by/${encodeURIComponent(h)}`;
+  return `https://loopfunder.com/help-build/${projectSlug}`;
+}
+
+function makeLink(href, text, className = '', external = true) {
+  const a = document.createElement('a');
+  if (className) a.className = className;
+  a.href = href;
+  a.textContent = text;
+  if (external) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
+  return a;
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -104,7 +123,10 @@ function renderInspector(item) {
   addRow('Height band', `${item.height_band.min_m} to ${item.height_band.max_m} m`);
   addRow('Effort', `${item.detail.effort.model} effort (~${item.detail.effort.minutes} min)`);
   if (item.built && item.geometry) {
-    addRow('Maker', item.builder || '~towers-seed');
+    const maker = item.builder || '~towers-seed';
+    const makerDd = el('dd', '');
+    makerDd.appendChild(makeLink(contributorHref(maker, 'towers-blender'), maker, 'credit-link'));
+    meta.append(el('dt', '', 'Maker'), makerDd);
     addRow('Height', `${item.geometry.height_m} m`);
     addRow('Geometry', `${item.geometry.triangles.toLocaleString()} tris · ${item.geometry.materials} PBR mats`);
     addRow('Off-axis surface', `${(item.geometry.off_axis_area_share * 100).toFixed(1)}% · ${item.geometry.distinct_normals} normals`);
@@ -178,20 +200,32 @@ function renderCredits() {
   creditsEl.replaceChildren();
   for (const entry of indexData.credits ?? []) {
     const li = el('li', 'credit-row');
-    li.append(
-      el('strong', '', entry.handle),
-      el('span', '', ` — ${entry.towers.map((t) => `${t.id.toUpperCase()} ${t.title}`).join(', ')}`),
-    );
+    const strong = el('strong', '');
+    strong.appendChild(makeLink(contributorHref(entry.handle, 'towers-blender'), entry.handle, 'credit-link'));
+    li.append(strong, el('span', '', ' — '));
+    (entry.towers ?? []).forEach((t, idx) => {
+      if (idx > 0) li.appendChild(el('span', '', ', '));
+      const a = makeLink(`#${encodeURIComponent(t.id)}`, `${t.id.toUpperCase()} ${t.title}`, 'credit-piece-link', false);
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        selectPlot(t.id, { frame: true, push: true });
+      });
+      li.appendChild(a);
+    });
     creditsEl.appendChild(li);
   }
 
   boxCreditsEl.replaceChildren();
   for (const entry of indexData.box_city_credits ?? []) {
     const li = el('li', 'credit-row');
-    li.append(
-      el('strong', '', entry.handle),
-      el('span', '', ` — ${entry.role} (${entry.plots.join(', ')})`),
-    );
+    const strong = el('strong', '');
+    strong.appendChild(makeLink(contributorHref(entry.handle, 'city-of-towers'), entry.handle, 'credit-link'));
+    li.append(strong, el('span', '', ` — ${entry.role} (`));
+    (entry.plots ?? []).forEach((pid, idx) => {
+      if (idx > 0) li.appendChild(el('span', '', ', '));
+      li.appendChild(makeLink(`https://towers.loopfunder.com/#${encodeURIComponent(pid)}`, pid, 'credit-piece-link'));
+    });
+    li.appendChild(el('span', '', ')'));
     boxCreditsEl.appendChild(li);
   }
 }
