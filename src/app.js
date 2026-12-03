@@ -42,14 +42,42 @@ function el(tag, className, text) {
 const viewer = createCityViewer({
   container: stageEl,
   plateLayer,
-  onSelect: (id) => renderInspector(id),
+  onSelect: (id) => selectPlot(id, { push: true }),
 });
 
-function renderInspector(id) {
+function selectPlot(id, { frame = false, push = false } = {}) {
+  const item = indexData?.items.find((it) => it.id === id);
+  if (!item) return false;
+  const hash = `#${id}`;
+  if (push && window.location.hash !== hash) window.history.pushState(null, '', hash);
+  viewer.selectItem(id);
+  if (frame) viewer.focusPlot(id, item.geometry?.height_m);
+  renderInspector(item);
+  return true;
+}
+
+function selectDefaultPlot() {
+  const first = indexData.items.find((item) => item.built) ?? indexData.items[0];
+  if (first) selectPlot(first.id);
+}
+
+function restorePlotFromHash() {
+  return selectPlot(window.location.hash.slice(1), { frame: true });
+}
+
+window.addEventListener('hashchange', () => {
   if (!indexData) return;
-  const item = indexData.items.find((it) => it.id === id);
-  if (!item) return;
+  if (window.location.hash) {
+    restorePlotFromHash();
+  } else {
+    viewer.focusPreset('skyline');
+    selectDefaultPlot();
+  }
+});
+
+function renderInspector(item) {
   inspectorEl.replaceChildren();
+  const title = item.part?.title ?? item.title;
 
   const head = el('div', 'insp-head');
   head.append(
@@ -57,13 +85,13 @@ function renderInspector(id) {
     el('span', `badge badge-${item.tier}`, item.tier),
   );
   inspectorEl.appendChild(head);
-  inspectorEl.appendChild(el('h3', 'insp-title', item.part?.title ?? item.title));
+  inspectorEl.appendChild(el('h3', 'insp-title', title));
 
   if (item.preview) {
     const img = document.createElement('img');
     img.className = 'insp-preview';
     img.src = item.preview;
-    img.alt = `${item.title} preview`;
+    img.alt = `${title} preview`;
     inspectorEl.appendChild(img);
   }
 
@@ -91,7 +119,7 @@ function renderInspector(id) {
   const actions = el('div', 'insp-actions');
   const focusBtn = el('button', 'btn btn-secondary', 'Frame plot');
   focusBtn.type = 'button';
-  focusBtn.addEventListener('click', () => viewer.focusPlot(item.id));
+  focusBtn.addEventListener('click', () => viewer.focusPlot(item.id, item.geometry?.height_m));
   actions.appendChild(focusBtn);
 
   if (!item.built) {
@@ -140,9 +168,7 @@ function renderList() {
       card.appendChild(el('div', 'card-live', slotLabel(liveRow)));
     }
     card.addEventListener('click', () => {
-      viewer.selectItem(item.id);
-      viewer.focusPlot(item.id);
-      renderInspector(item.id);
+      selectPlot(item.id, { frame: true, push: true });
     });
     listEl.appendChild(card);
   }
@@ -281,12 +307,8 @@ async function init() {
   renderList();
   renderCredits();
   setupReplay();
+  if (!restorePlotFromHash()) selectDefaultPlot();
   await viewer.loadIndex(indexData);
-  const firstBuilt = indexData.items.find((i) => i.built) ?? indexData.items[0];
-  if (firstBuilt) {
-    viewer.selectItem(firstBuilt.id);
-    renderInspector(firstBuilt.id);
-  }
 }
 
 init().catch((err) => {

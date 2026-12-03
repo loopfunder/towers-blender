@@ -28,7 +28,10 @@ export function makeReplay(items, history) {
   for (const [idx, row] of (history ?? []).entries()) {
     if (typeof row?.item_id !== 'string' || !Number.isFinite(Date.parse(row.accepted_at))) continue;
     const removed = Number.isFinite(Date.parse(row.removed_at));
-    push(row.item_id, row.accepted_at, false, row.handle, idx, row.title, removed);
+    const item = byId.get(row.item_id);
+    const installed = !removed && item?.built && item.builder && item.builder === row.handle;
+    const title = installed ? (item.part?.title ?? row.title) : row.title;
+    push(row.item_id, row.accepted_at, false, row.handle, idx, title, removed);
     if (removed) push(row.item_id, row.removed_at, true, row.handle, idx, row.title, true);
     else covered.add(row.item_id);
   }
@@ -36,7 +39,7 @@ export function makeReplay(items, history) {
   for (const id of built) {
     if (!covered.has(id)) {
       const item = byId.get(id);
-      push(id, item.arrivedAt, false, item.builder, 'published', item.title, false);
+      push(id, item.arrivedAt, false, item.builder, 'published', item.part?.title ?? item.title, false);
     }
   }
 

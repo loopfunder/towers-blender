@@ -86,10 +86,10 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   let mode = 'orbit';
   let dusk = false;
   let selectedId = null;
-  let target = new THREE.Vector3(...PRESETS.skyline.target);
-  let sphRadius = 158;
-  let sphTheta = Math.atan2(PRESETS.skyline.pos[0] - target.x, PRESETS.skyline.pos[2] - target.z);
-  let sphPhi = Math.acos(THREE.MathUtils.clamp((PRESETS.skyline.pos[1] - target.y) / sphRadius, -0.98, 0.98));
+  const target = new THREE.Vector3();
+  let sphRadius;
+  let sphTheta;
+  let sphPhi;
 
   const walkPos = new THREE.Vector3(-252, 2.2, -168);
   let walkYaw = -Math.PI / 2;
@@ -164,10 +164,8 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     makerSpan.className = 'plate-maker';
     makerSpan.textContent = item.builder ? `by ${item.builder}` : 'Seed';
     btn.append(titleSpan, makerSpan);
-    btn.addEventListener('click', () => {
-      selectItem(item.id);
-      onSelect?.(item.id);
-    });
+    btn.classList.toggle('is-selected', item.id === selectedId);
+    btn.addEventListener('click', () => onSelect?.(item.id));
     plateLayer.appendChild(btn);
     return btn;
   }
@@ -183,12 +181,10 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   async function loadIndex(index) {
-    const builtItems = [];
     for (const item of index.items) {
       const c = plotCenter(item.id);
       if (!c) continue;
       if (item.built && item.part?.gltfUrl) {
-        builtItems.push(item);
         const pad = padMeshes.get(item.id);
         if (pad) pad.material = builtPadMat;
         try {
@@ -215,7 +211,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
         const mat = new THREE.LineBasicMaterial({
           color: TIER_COLORS[item.tier] ?? 0x2c6e5a,
           transparent: true,
-          opacity: 0.42,
+          opacity: item.id === selectedId ? 0.92 : 0.42,
         });
         const line = new THREE.LineSegments(edges, mat);
         line.position.set(c.x, h * 0.5, c.z);
@@ -232,9 +228,6 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
         pickTargets.push(hit);
       }
     }
-    if (builtItems.length > 0) {
-      focusPreset('skyline');
-    }
   }
 
   function focusPreset(name) {
@@ -248,14 +241,12 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     syncCamera();
   }
 
-  function focusPlot(id) {
+  function focusPlot(id, height = builtGroups.get(id)?.height ?? 30) {
     const c = plotCenter(id);
     if (!c) return;
-    const entry = builtGroups.get(id);
-    const h = entry ? entry.height : 30;
     mode = 'orbit';
-    target.set(c.x, h * 0.45, c.z);
-    sphRadius = Math.max(58, h * 1.55);
+    target.set(c.x, height * 0.45, c.z);
+    sphRadius = Math.max(58, height * 1.55);
     sphPhi = 1.12;
     syncCamera();
   }
@@ -331,9 +322,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(pickTargets, false);
       if (hits.length > 0 && hits[0].object.userData?.id) {
-        const hitId = hits[0].object.userData.id;
-        selectItem(hitId);
-        onSelect?.(hitId);
+        onSelect?.(hits[0].object.userData.id);
       }
     }
   });
@@ -389,7 +378,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   }
 
   resize();
-  syncCamera();
+  focusPreset('skyline');
   tick();
 
   return {
