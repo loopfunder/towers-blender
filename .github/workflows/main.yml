@@ -47,7 +47,7 @@ jobs:
               cp "$dir/part.gltf" "$dir/part.json" "_site/parts/$id/"
             fi
           done
-          for extra in shots thumbs; do
+          for extra in shots thumbs release premiere; do
             if [ -d "$extra" ]; then cp -R "$extra" _site/; fi
           done
 
