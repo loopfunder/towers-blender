@@ -4,6 +4,7 @@
 // fails when a module uses a name this list lacks, or when the bundle and this list differ.
 export {
   ACESFilmicToneMapping,
+  BackSide,
   Box3,
   BoxGeometry,
   BufferAttribute,
@@ -29,6 +30,7 @@ export {
   Object3D,
   PCFShadowMap,
   PCFSoftShadowMap,
+  PMREMGenerator,
   PerspectiveCamera,
   Plane,
   PlaneGeometry,
@@ -38,6 +40,7 @@ export {
   RingGeometry,
   SRGBColorSpace,
   Scene,
+  ShaderMaterial,
   SphereGeometry,
   Vector2,
   Vector3,

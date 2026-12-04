@@ -18,25 +18,162 @@ const PRESETS = {
   belfry: { pos: [-95, 36, -92], target: [-147, 34, -147] },
 };
 
+function buildCityEnvironment(renderer, mode) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+
+  const isDusk = mode === 'dusk';
+  envScene.background = new THREE.Color(isDusk ? 0x111a2b : 0x5c83ad);
+
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(32, 24, 16),
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uZenith: { value: new THREE.Color(isDusk ? 0x0b1528 : 0x2f5f99) },
+        uMidSky: { value: new THREE.Color(isDusk ? 0x253858 : 0x7da4cc) },
+        uHorizon: { value: new THREE.Color(isDusk ? 0xd47642 : 0xeed4b4) },
+        uGround: { value: new THREE.Color(isDusk ? 0x181f2c : 0x574e44) },
+      },
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uZenith;
+        uniform vec3 uMidSky;
+        uniform vec3 uHorizon;
+        uniform vec3 uGround;
+        varying vec3 vDir;
+        void main() {
+          float y = vDir.y;
+          vec3 col;
+          if (y >= 0.0) {
+            vec3 low = mix(uHorizon, uMidSky, smoothstep(0.0, 0.3, y));
+            col = mix(low, uZenith, smoothstep(0.25, 0.9, y));
+          } else {
+            col = mix(uHorizon * 0.65, uGround, smoothstep(0.0, 0.45, -y));
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      side: THREE.BackSide,
+    }),
+  );
+  envScene.add(skyDome);
+
+  // Golden-hour solar disc for architectural glass, bronze, and stone specular highlights
+  const sunDisc = new THREE.Mesh(
+    new THREE.SphereGeometry(2.4, 16, 12),
+    new THREE.MeshBasicMaterial({
+      color: isDusk
+        ? new THREE.Color().setRGB(4.0, 1.85, 0.85)
+        : new THREE.Color().setRGB(6.4, 5.1, 3.4),
+    }),
+  );
+  sunDisc.position.set(16, isDusk ? 5.5 : 10.5, 12);
+  envScene.add(sunDisc);
+
+  // Warm urban street / facade bounce strip on opposite azimuth
+  const streetFill = new THREE.Mesh(
+    new THREE.PlaneGeometry(28, 10),
+    new THREE.MeshBasicMaterial({
+      color: isDusk
+        ? new THREE.Color().setRGB(1.35, 0.82, 0.42)
+        : new THREE.Color().setRGB(1.45, 1.32, 1.15),
+      side: THREE.DoubleSide,
+    }),
+  );
+  streetFill.position.set(-16, 2, -14);
+  streetFill.lookAt(0, 0, 0);
+  envScene.add(streetFill);
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  envScene.traverse((obj) => {
+    if (obj.isMesh) {
+      obj.geometry?.dispose();
+      obj.material?.dispose();
+    }
+  });
+  pmrem.dispose();
+  return rt;
+}
+
+function createCitySkyDome(sunDir) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uSunDir: { value: sunDir.clone().normalize() },
+      uZenith: { value: new THREE.Color(0x36669c) },
+      uMidSky: { value: new THREE.Color(0x88aecf) },
+      uHorizon: { value: new THREE.Color(0xe3d2bc) },
+      uBelow: { value: new THREE.Color(0x28394a) },
+      uSunGlow: { value: new THREE.Color(0xffdba0) },
+      uSunPower: { value: 0.32 },
+    },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uSunDir;
+      uniform vec3 uZenith;
+      uniform vec3 uMidSky;
+      uniform vec3 uHorizon;
+      uniform vec3 uBelow;
+      uniform vec3 uSunGlow;
+      uniform float uSunPower;
+      varying vec3 vDir;
+      void main() {
+        vec3 d = normalize(vDir);
+        float y = d.y;
+        vec3 col;
+        if (y >= 0.0) {
+          vec3 low = mix(uHorizon, uMidSky, smoothstep(0.0, 0.32, y));
+          col = mix(low, uZenith, smoothstep(0.24, 0.86, y));
+        } else {
+          col = mix(uHorizon * 0.72, uBelow, smoothstep(0.0, 0.32, -y));
+        }
+        float sunAmt = max(dot(d, uSunDir), 0.0);
+        col += uSunGlow * (pow(sunAmt, 10.0) * uSunPower + pow(sunAmt, 110.0) * 0.8);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    side: THREE.BackSide,
+    depthWrite: false,
+  });
+  return new THREE.Mesh(new THREE.SphereGeometry(1700, 32, 24), mat);
+}
+
 export function createCityViewer({ container, plateLayer, onSelect }) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xb8cbe0);
-  scene.fog = new THREE.Fog(0xb8cbe0, 320, 1080);
+  scene.background = new THREE.Color(0xd2c8bc);
+  scene.fog = new THREE.Fog(0xd8cfc2, 360, 1220);
 
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 2400);
+  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 2600);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.94;
+  renderer.toneMappingExposure = 1.04;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
-  const hemi = new THREE.HemisphereLight(0x9bb8d8, 0x3d3832, 0.44);
+  const dayEnvRT = buildCityEnvironment(renderer, 'day');
+  const duskEnvRT = buildCityEnvironment(renderer, 'dusk');
+  scene.environment = dayEnvRT.texture;
+  scene.environmentIntensity = 0.92;
+
+  const hemi = new THREE.HemisphereLight(0xa9c8e8, 0x52493f, 0.58);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe2be, 2.65);
-  sun.position.set(220, 118, 165);
+
+  const sun = new THREE.DirectionalLight(0xffe1b8, 2.85);
+  sun.position.set(240, 145, 175);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -280;
@@ -44,24 +181,38 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   sun.shadow.camera.top = 280;
   sun.shadow.camera.bottom = -280;
   sun.shadow.camera.near = 20;
-  sun.shadow.camera.far = 900;
-  sun.shadow.bias = -0.0004;
+  sun.shadow.camera.far = 920;
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.08;
+  sun.shadow.radius = 2;
   scene.add(sun);
+
+  // Subtle warm street / window bounce fill so shadowed facades keep warm architectural relief
+  const streetFill = new THREE.DirectionalLight(0xffcf94, 0.44);
+  streetFill.position.set(-185, 42, -165);
+  scene.add(streetFill);
+
+  const skyRim = new THREE.DirectionalLight(0x9ac0e8, 0.36);
+  skyRim.position.set(-140, 180, 210);
+  scene.add(skyRim);
+
+  const skyDome = createCitySkyDome(sun.position);
+  scene.add(skyDome);
 
   const bounds = gridBounds();
   const deckW = bounds.maxX - bounds.minX + 24;
   const deckD = bounds.maxZ - bounds.minZ + 24;
   const deck = new THREE.Mesh(
     new THREE.BoxGeometry(deckW, 1.2, deckD),
-    new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.9, metalness: 0.04 }),
+    new THREE.MeshStandardMaterial({ color: 0x31343a, roughness: 0.88, metalness: 0.06, envMapIntensity: 0.75 }),
   );
   deck.position.set(0, -0.68, 0);
   deck.receiveShadow = true;
   scene.add(deck);
 
   const harbor = new THREE.Mesh(
-    new THREE.PlaneGeometry(2400, 2400),
-    new THREE.MeshStandardMaterial({ color: 0x162b3a, roughness: 0.18, metalness: 0.16 }),
+    new THREE.PlaneGeometry(2800, 2800),
+    new THREE.MeshStandardMaterial({ color: 0x1a3347, roughness: 0.12, metalness: 0.24, envMapIntensity: 1.25 }),
   );
   harbor.rotation.x = -Math.PI / 2;
   harbor.position.y = -1.3;
@@ -69,8 +220,8 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
 
   // Grounded weathered granite lot pads for all 120 grid slots
   const padGeo = new THREE.BoxGeometry(PLOT_SIZE, 0.16, PLOT_SIZE);
-  const openPadMat = new THREE.MeshStandardMaterial({ color: 0x6b6760, roughness: 0.9 });
-  const builtPadMat = new THREE.MeshStandardMaterial({ color: 0x57544f, roughness: 0.85 });
+  const openPadMat = new THREE.MeshStandardMaterial({ color: 0x706c64, roughness: 0.86, metalness: 0.04, envMapIntensity: 0.75 });
+  const builtPadMat = new THREE.MeshStandardMaterial({ color: 0x5c5851, roughness: 0.8, metalness: 0.06, envMapIntensity: 0.8 });
   const padMeshes = new Map();
   for (let n = 1; n <= COLUMNS * ROWS; n++) {
     const id = `p${String(n).padStart(3, '0')}`;
@@ -123,24 +274,53 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
 
   function setLighting(isDusk) {
     dusk = Boolean(isDusk);
+    const u = skyDome.material.uniforms;
     if (dusk) {
-      scene.background.setHex(0x161d2b);
-      scene.fog.color.setHex(0x161d2b);
-      hemi.color.setHex(0x6d82b0);
-      hemi.groundColor.setHex(0x1a1e28);
-      hemi.intensity = 0.55;
-      sun.color.setHex(0xffb470);
-      sun.intensity = 0.72;
-      renderer.toneMappingExposure = 1.0;
+      scene.background.setHex(0x1b2436);
+      scene.fog.color.setHex(0x1e283b);
+      scene.environment = duskEnvRT.texture;
+      scene.environmentIntensity = 0.82;
+      u.uZenith.value.setHex(0x0b1426);
+      u.uMidSky.value.setHex(0x253859);
+      u.uHorizon.value.setHex(0xc46d3d);
+      u.uBelow.value.setHex(0x0d1522);
+      u.uSunGlow.value.setHex(0xff964a);
+      u.uSunPower.value = 0.42;
+      sun.position.set(260, 72, 185);
+      u.uSunDir.value.copy(sun.position).normalize();
+      hemi.color.setHex(0x637cb0);
+      hemi.groundColor.setHex(0x28211c);
+      hemi.intensity = 0.54;
+      sun.color.setHex(0xff9f58);
+      sun.intensity = 1.1;
+      streetFill.color.setHex(0xffb468);
+      streetFill.intensity = 0.62;
+      skyRim.color.setHex(0x6b92cc);
+      skyRim.intensity = 0.42;
+      renderer.toneMappingExposure = 1.08;
     } else {
-      scene.background.setHex(0xb8cbe0);
-      scene.fog.color.setHex(0xb8cbe0);
-      hemi.color.setHex(0x9bb8d8);
-      hemi.groundColor.setHex(0x3d3832);
-      hemi.intensity = 0.44;
-      sun.color.setHex(0xffe2be);
-      sun.intensity = 2.65;
-      renderer.toneMappingExposure = 0.94;
+      scene.background.setHex(0xd2c8bc);
+      scene.fog.color.setHex(0xd8cfc2);
+      scene.environment = dayEnvRT.texture;
+      scene.environmentIntensity = 0.92;
+      u.uZenith.value.setHex(0x36669c);
+      u.uMidSky.value.setHex(0x88aecf);
+      u.uHorizon.value.setHex(0xe3d2bc);
+      u.uBelow.value.setHex(0x28394a);
+      u.uSunGlow.value.setHex(0xffdba0);
+      u.uSunPower.value = 0.32;
+      sun.position.set(240, 145, 175);
+      u.uSunDir.value.copy(sun.position).normalize();
+      hemi.color.setHex(0xa9c8e8);
+      hemi.groundColor.setHex(0x52493f);
+      hemi.intensity = 0.58;
+      sun.color.setHex(0xffe1b8);
+      sun.intensity = 2.85;
+      streetFill.color.setHex(0xffcf94);
+      streetFill.intensity = 0.44;
+      skyRim.color.setHex(0x9ac0e8);
+      skyRim.intensity = 0.36;
+      renderer.toneMappingExposure = 1.04;
     }
   }
 
@@ -344,7 +524,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('resize', resize);
 
-  // Tier 1 Live Construction Site: animated amber tower cranes + pulsing beacons on active claimed plots
+  // Live Construction Site: animated amber tower cranes + pulsing beacons on active claimed plots
   const craneGroups = new Map();
   const cranePlates = new Map();
   const risingModels = [];
@@ -453,16 +633,6 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     }
   }
 
-    for (const [id, cg] of craneGroups.entries()) {
-      const el = cranePlates.get(id);
-      if (!el) continue;
-      proj.set(cg.userData.center.x, cg.userData.height + 6, cg.userData.center.z).project(camera);
-      if (proj.z > 1 || proj.z < -1) { el.style.opacity = '0'; continue; }
-      const x = (proj.x * 0.5 + 0.5) * w;
-      const y = (-proj.y * 0.5 + 0.5) * h;
-      el.style.opacity = '1';
-      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    }
   let raf = 0;
   function tick() {
     if (mode === 'walk') {
@@ -506,6 +676,8 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     installLivePiece,
     dispose() {
       cancelAnimationFrame(raf);
+      dayEnvRT.dispose();
+      duskEnvRT.dispose();
       renderer.dispose();
     },
   };
