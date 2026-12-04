@@ -78,22 +78,16 @@ describe('Static site, live view, replay, and rendered media', () => {
 
     const index = JSON.parse(readFileSync(join(ROOT, 'parts/index.json'), 'utf8'));
     assert.equal(index.counts.total, 40);
-    assert.equal(index.counts.built, 6);
+    assert.equal(index.counts.built + index.counts.open, 40);
     const rep = makeReplay(index.items);
-    assert.equal(rep.events.length, 6);
-    assert.equal(replayFrame(rep, 3).ids.size, 3);
+    assert.equal(rep.events.length, index.counts.built);
+    assert.equal(replayFrame(rep, Math.min(3, rep.events.length)).ids.size, Math.min(3, rep.events.length));
   });
 
-  it('has rendered Cycles stills for world, mobile, and all six seed towers', () => {
+  it('has rendered Cycles hero stills for world and mobile', () => {
     for (const rel of [
       'shots/world.jpg',
       'shots/world-mobile.jpg',
-      'shots/parts/p001.jpg',
-      'shots/parts/p002.jpg',
-      'shots/parts/p003.jpg',
-      'shots/parts/p013.jpg',
-      'shots/parts/p014.jpg',
-      'shots/parts/p015.jpg',
     ]) {
       assert.equal(existsSync(join(ROOT, rel)), true, `missing ${rel}`);
       assert.ok(statSync(join(ROOT, rel)).size > 10_000, `${rel} is unexpectedly small`);

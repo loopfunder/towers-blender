@@ -4,91 +4,11 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 40,
-    "built": 16,
-    "open": 24,
+    "built": 0,
+    "open": 40,
     "city_plots_total": 120
   },
-  "credits": [
-    {
-      "handle": "~towers-seed",
-      "towers": [
-        {
-          "id": "p001",
-          "title": "The Beacon Spire"
-        },
-        {
-          "id": "p002",
-          "title": "The Meridian Clock Tower"
-        },
-        {
-          "id": "p003",
-          "title": "The Glass Conservatory"
-        },
-        {
-          "id": "p013",
-          "title": "The Harbor Lighthouse"
-        },
-        {
-          "id": "p014",
-          "title": "The Observatory Dome"
-        },
-        {
-          "id": "p015",
-          "title": "The Spiral Belfry"
-        }
-      ]
-    },
-    {
-      "handle": "msanchezgrice",
-      "towers": [
-        {
-          "id": "p004",
-          "title": "Harbor Lantern Pavilion"
-        },
-        {
-          "id": "p005",
-          "title": "Cedar Terrace Tower"
-        },
-        {
-          "id": "p006",
-          "title": "Rotunda Roof Garden"
-        },
-        {
-          "id": "p008",
-          "title": "Tradewind Mill Tower"
-        },
-        {
-          "id": "p010",
-          "title": "Rainwater Cistern Tower"
-        },
-        {
-          "id": "p018",
-          "title": "The Braided Archive"
-        },
-        {
-          "id": "p026",
-          "title": "The Citrus Stair"
-        },
-        {
-          "id": "p027",
-          "title": "The Lamplight Stacks"
-        }
-      ]
-    },
-    {
-      "handle": "contributor",
-      "towers": [
-        {
-          "id": "p009",
-          "title": "The Copper Overture Hall"
-        },
-        {
-          "id": "p011",
-          "title": "Five-Eave Timber Pagoda"
-        }
-      ]
-    }
-  ],
+  "credits": [],
   "box_city_credits": [
     {
       "handle": "@msanchezgrice",
@@ -152,9 +72,9 @@
       "tier": "showcase",
       "points": 6,
       "family": "setback-spire",
-      "built": true,
-      "builder": "~towers-seed",
-      "arrivedAt": "2026-12-02T11:00:00Z",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
       "plot_center": [
         -231,
         0,
@@ -180,7 +100,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p001.jpg",
+      "preview": "thumbs/slot-p001.svg",
       "detail": {
         "summary": "An Art Deco limestone setback tower with chamfered corner piers, arrayed bronze facade fins, recessed glazed bays, a stepped crown, and a lathe-turned lantern spire glowing over the avenue.",
         "tier": "showcase",
@@ -199,50 +119,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p001/part.gltf",
-        "metaUrl": "parts/p001/part.json",
-        "title": "The Beacon Spire",
-        "note": "Art Deco limestone setback tower with arched base portals, arrayed bronze fins, swept crown ribs, and lathe-turned glowing lantern spire.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "2920e84f432484eca27189a79fde8399e48cabf8ad619e22dd2a9fbf82410fd6",
-        "total_bytes": 1041116
-      },
-      "geometry": {
-        "triangles": 28886,
-        "vertices": 25813,
-        "parts": 95,
-        "materials": 6,
-        "textures": 0,
-        "height_m": 76,
-        "surface_area_m2": 19471.74,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2734,
-        "distinct_normals": 1554,
-        "total_bytes": 1041116,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -12.800000190734863,
-            0,
-            -12.800000190734863
-          ],
-          "max": [
-            12.800000190734863,
-            76,
-            12.800000190734863
-          ],
-          "extent": [
-            25.600000381469727,
-            76,
-            25.600000381469727
-          ]
-        },
-        "fingerprint_hash": "03d6fec321896e846cf321eeb0c53254b1b13d9e731b4287012ac7c4c1a0438c"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p002",
@@ -251,9 +129,9 @@
       "tier": "standard",
       "points": 3,
       "family": "clock-campanile",
-      "built": true,
-      "builder": "~towers-seed",
-      "arrivedAt": "2026-12-02T11:10:00Z",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
       "plot_center": [
         -189,
         0,
@@ -279,7 +157,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p002.jpg",
+      "preview": "thumbs/slot-p002.svg",
       "detail": {
         "summary": "A warm terracotta and sandstone civic campanile rising from an arched street loggia to four circular brass clock faces with Roman dial markers and a ribbed verdigris copper spire.",
         "tier": "standard",
@@ -298,50 +176,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p002/part.gltf",
-        "metaUrl": "parts/p002/part.json",
-        "title": "The Meridian Clock Tower",
-        "note": "Terracotta and sandstone civic campanile with arched ground loggia, four illuminated brass clock dials, and ribbed verdigris copper cupola.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "dcc5cab855acb59ff36e368d0b561e2b135afdffc55c5fabe8d3724a6a7d31f6",
-        "total_bytes": 795257
-      },
-      "geometry": {
-        "triangles": 16694,
-        "vertices": 20293,
-        "parts": 111,
-        "materials": 6,
-        "textures": 0,
-        "height_m": 54.4,
-        "surface_area_m2": 9168.19,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.3176,
-        "distinct_normals": 1328,
-        "total_bytes": 795257,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -10.532227264820035,
-            0,
-            -10.532227264820035
-          ],
-          "max": [
-            10.532227264820035,
-            54.400001525878906,
-            10.532227264820035
-          ],
-          "extent": [
-            21.06445452964007,
-            54.400001525878906,
-            21.06445452964007
-          ]
-        },
-        "fingerprint_hash": "33603122038f0c23e9f32308130c72868392e06f19f87fc0692b598d15f6abf8"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p003",
@@ -350,9 +186,9 @@
       "tier": "standard",
       "points": 3,
       "family": "glass-conservatory",
-      "built": true,
-      "builder": "~towers-seed",
-      "arrivedAt": "2026-12-02T11:20:00Z",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
       "plot_center": [
         -147,
         0,
@@ -378,7 +214,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p003.jpg",
+      "preview": "thumbs/slot-p003.svg",
       "detail": {
         "summary": "A tiered botanical glasshouse tower formed by swept iron ribs, curved glass vaults, cantilevered stone terrace rings, bronze mullions, and a lathe-turned cupola lantern.",
         "tier": "standard",
@@ -397,50 +233,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p003/part.gltf",
-        "metaUrl": "parts/p003/part.json",
-        "title": "The Glass Conservatory",
-        "note": "Tiered botanical glasshouse tower with swept cast-iron vault ribs, travertine terrace rings, bronze purlins, and glowing cupola lantern.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "1ce94d294207e8c751fe70dee285d498430fac8e05e2de6f2473969b58e11413",
-        "total_bytes": 749424
-      },
-      "geometry": {
-        "triangles": 28580,
-        "vertices": 16181,
-        "parts": 25,
-        "materials": 6,
-        "textures": 0,
-        "height_m": 44.2,
-        "surface_area_m2": 6355.18,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.7108,
-        "distinct_normals": 1574,
-        "total_bytes": 749424,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -13.600000381469727,
-            0,
-            -13.600000381469727
-          ],
-          "max": [
-            13.600000381469727,
-            44.20000076293945,
-            13.600000381469727
-          ],
-          "extent": [
-            27.200000762939453,
-            44.20000076293945,
-            27.200000762939453
-          ]
-        },
-        "fingerprint_hash": "578d66a24003d8c358ad4b9461a79702fe588f0cb0566c53227c2d264303e838"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p004",
@@ -449,8 +243,8 @@
       "tier": "starter",
       "points": 1,
       "family": "lantern-pavilion",
-      "built": true,
-      "builder": "msanchezgrice",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         -105,
@@ -477,7 +271,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p004-eb7480f4affbd46fccf2c71ef0dd987824f7c6a5ea7ab79575c96d27703e675b.jpg",
+      "preview": "thumbs/slot-p004.svg",
       "detail": {
         "summary": "A stepped stone civic lantern tower with deep corner piers, an open upper gallery wrapped in turned iron balustrades, and a faceted bronze beacon cap visible down the street grid.",
         "tier": "starter",
@@ -496,50 +290,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p004/part.gltf",
-        "metaUrl": "parts/p004/part.json",
-        "title": "Harbor Lantern Pavilion",
-        "note": "Stepped octagonal limestone lantern tower with curved corner piers, turned iron gallery balustrade, glowing lantern drum, and faceted bronze spire.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "eb7480f4affbd46fccf2c71ef0dd987824f7c6a5ea7ab79575c96d27703e675b",
-        "total_bytes": 123037
-      },
-      "geometry": {
-        "triangles": 4256,
-        "vertices": 2202,
-        "parts": 37,
-        "materials": 4,
-        "textures": 0,
-        "height_m": 36.4,
-        "surface_area_m2": 3510.84,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.5858,
-        "distinct_normals": 574,
-        "total_bytes": 123037,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -9.977898597717285,
-            0,
-            -9.977898597717285
-          ],
-          "max": [
-            9.977898597717285,
-            36.400001525878906,
-            9.977898597717285
-          ],
-          "extent": [
-            19.95579719543457,
-            36.400001525878906,
-            19.95579719543457
-          ]
-        },
-        "fingerprint_hash": "cd607b23262bd1f0aac30ff46ae5367c22f2ffbac853e7df8f8dea53497b4569"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p005",
@@ -548,8 +300,8 @@
       "tier": "standard",
       "points": 3,
       "family": "stepped-terrace",
-      "built": true,
-      "builder": "msanchezgrice",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         -63,
@@ -576,7 +328,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p005-b5ef4b1f05fce2546f51493e1d71b5760d9486e59ac52af3f4213c5e91fc9df2.jpg",
+      "preview": "thumbs/slot-p005.svg",
       "detail": {
         "summary": "A warm sandstone setback residence stepping inward across five planted loggia terraces, framed by curved timber pergolas, bevelled lintels, and a crowning reading lantern.",
         "tier": "standard",
@@ -595,50 +347,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p005/part.gltf",
-        "metaUrl": "parts/p005/part.json",
-        "title": "Cedar Terrace Tower",
-        "note": "Four-tier stepped limestone and cedar setback tower with louvered timber fins, planted terrace gardens, arched stone arcade, and patinated-copper pavilion spire.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "b5ef4b1f05fce2546f51493e1d71b5760d9486e59ac52af3f4213c5e91fc9df2",
-        "total_bytes": 689199
-      },
-      "geometry": {
-        "triangles": 10340,
-        "vertices": 18962,
-        "parts": 112,
-        "materials": 5,
-        "textures": 0,
-        "height_m": 55.2,
-        "surface_area_m2": 9379.49,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.4155,
-        "distinct_normals": 354,
-        "total_bytes": 689199,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -12.561732292175293,
-            0,
-            -12.561732292175293
-          ],
-          "max": [
-            12.561732292175293,
-            55.20000076293945,
-            12.561732292175293
-          ],
-          "extent": [
-            25.123464584350586,
-            55.20000076293945,
-            25.123464584350586
-          ]
-        },
-        "fingerprint_hash": "1bc008770d53a2e2ad8cafdf16319de239a19e88d1b6c27fd6e5763735a09add"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p006",
@@ -647,8 +357,8 @@
       "tier": "starter",
       "points": 1,
       "family": "round-garden",
-      "built": true,
-      "builder": "msanchezgrice",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         -21,
@@ -675,7 +385,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p006-a751e00b0882e6f64cf5d723fcf998aaf9e264cffccf6398af450308cf97e45a.jpg",
+      "preview": "thumbs/slot-p006.svg",
       "detail": {
         "summary": "A cylindrical limestone drum ringed by fluted pilasters and recessed arched windows, topped by a sweeping pergola ring and a domed glass conservatory pavilion.",
         "tier": "starter",
@@ -694,50 +404,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p006/part.gltf",
-        "metaUrl": "parts/p006/part.json",
-        "title": "Rotunda Roof Garden",
-        "note": "Cylindrical limestone rotunda with fluted pilasters, rooftop pergola planters, and a domed conservatory lantern.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "a751e00b0882e6f64cf5d723fcf998aaf9e264cffccf6398af450308cf97e45a",
-        "total_bytes": 410421
-      },
-      "geometry": {
-        "triangles": 5940,
-        "vertices": 9541,
-        "parts": 152,
-        "materials": 5,
-        "textures": 0,
-        "height_m": 36.1,
-        "surface_area_m2": 9486.59,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.3898,
-        "distinct_normals": 254,
-        "total_bytes": 410421,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -11.800000190734863,
-            0,
-            -11.800000190734863
-          ],
-          "max": [
-            11.800000190734863,
-            36.10000151395798,
-            11.800000190734863
-          ],
-          "extent": [
-            23.600000381469727,
-            36.10000151395798,
-            23.600000381469727
-          ]
-        },
-        "fingerprint_hash": "68c8a8dd6a38283d42255c78c1f308c3052108b675eaa322266adcc7473382fd"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p007",
@@ -803,8 +471,8 @@
       "tier": "standard",
       "points": 3,
       "family": "wind-lantern",
-      "built": true,
-      "builder": "msanchezgrice",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         63,
@@ -831,7 +499,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p008-bd81a7e306def42d56de3a9e836acfa082b256302ab5459fc2b3a891fd03612a.jpg",
+      "preview": "thumbs/slot-p008.svg",
       "detail": {
         "summary": "A tapered octagonal masonry wind tower carrying sculpted curved timber sails on a cast-iron hub, crowned with a glazed watchman cupola and spiral exterior gallery.",
         "tier": "standard",
@@ -850,50 +518,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p008/part.gltf",
-        "metaUrl": "parts/p008/part.json",
-        "title": "Tradewind Mill Tower",
-        "note": "Battered limestone harbor wind-tower with timber observation gallery, six radial copper wind-scoop sails, glowing belfry lantern, and ribbed verdigris dome.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "bd81a7e306def42d56de3a9e836acfa082b256302ab5459fc2b3a891fd03612a",
-        "total_bytes": 476853
-      },
-      "geometry": {
-        "triangles": 8310,
-        "vertices": 11945,
-        "parts": 107,
-        "materials": 6,
-        "textures": 0,
-        "height_m": 52.8,
-        "surface_area_m2": 6119.09,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.6057,
-        "distinct_normals": 866,
-        "total_bytes": 476853,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -12.161731719970703,
-            0,
-            -12.161731719970703
-          ],
-          "max": [
-            12.161731719970703,
-            52.79999923706055,
-            12.161731719970703
-          ],
-          "extent": [
-            24.323463439941406,
-            52.79999923706055,
-            24.323463439941406
-          ]
-        },
-        "fingerprint_hash": "5b33d60fa5b15ffbb98eae00cb7e55fee8dc215efeabbf47e1a4421a43161c58"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p009",
@@ -902,8 +528,8 @@
       "tier": "showcase",
       "points": 6,
       "family": "copper-concert",
-      "built": true,
-      "builder": "contributor",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         105,
@@ -949,50 +575,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p009/part.gltf",
-        "metaUrl": "parts/p009/part.json",
-        "title": "The Copper Overture Hall",
-        "note": "Sculpted patinated-copper recital tower with sixteen curved cantilevered fins, warm glazed atrium mullions, limestone colonnade podium, and bronze acoustic louvres.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3",
-        "bundle_sha256": "cf9c99716b1afb5070d9a2d9f9aacd6a32f029816395eff9e231e1f9dbecc079",
-        "total_bytes": 1434297
-      },
-      "geometry": {
-        "triangles": 21252,
-        "vertices": 18134,
-        "parts": 55,
-        "materials": 5,
-        "textures": 14,
-        "height_m": 86,
-        "surface_area_m2": 24135.51,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.5452,
-        "distinct_normals": 818,
-        "total_bytes": 1434297,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -14.169013977050781,
-            0,
-            -14.169013977050781
-          ],
-          "max": [
-            14.169013977050781,
-            86,
-            14.169013977050781
-          ],
-          "extent": [
-            28.338027954101562,
-            86,
-            28.338027954101562
-          ]
-        },
-        "fingerprint_hash": "10cc574ed11ffabaa84ea92ef0eb6105de3170900f218891d7b5c70b8718ea10"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p010",
@@ -1001,8 +585,8 @@
       "tier": "starter",
       "points": 1,
       "family": "water-cistern",
-      "built": true,
-      "builder": "msanchezgrice",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         147,
@@ -1029,7 +613,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p010-e5436d44ace9943b0afb797b8efb9625a58ebee0b6ad7a63e2d195a969ae8530.jpg",
+      "preview": "thumbs/slot-p010.svg",
       "detail": {
         "summary": "A riveted bronze and stone rainwater collector supporting an inverted conical catchment bowl above arched masonry piers and a ground-level public basin.",
         "tier": "starter",
@@ -1048,50 +632,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p010/part.gltf",
-        "metaUrl": "parts/p010/part.json",
-        "title": "Rainwater Cistern Tower",
-        "note": "Riveted bronze cistern drum crowned by an inverted patinated-copper catchment bowl over eight arched limestone piers and a ground public basin.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "e5436d44ace9943b0afb797b8efb9625a58ebee0b6ad7a63e2d195a969ae8530",
-        "total_bytes": 341478
-      },
-      "geometry": {
-        "triangles": 5836,
-        "vertices": 8526,
-        "parts": 80,
-        "materials": 6,
-        "textures": 0,
-        "height_m": 33.4,
-        "surface_area_m2": 6020.82,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.4798,
-        "distinct_normals": 702,
-        "total_bytes": 341478,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -11.600000381469727,
-            0,
-            -11.600000381469727
-          ],
-          "max": [
-            11.600000381469727,
-            33.400001525878906,
-            11.600000381469727
-          ],
-          "extent": [
-            23.200000762939453,
-            33.400001525878906,
-            23.200000762939453
-          ]
-        },
-        "fingerprint_hash": "48e009f87482492018894593aa9d3b99d8a520e211a8745fc4b33ffcc38f6209"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p011",
@@ -1100,8 +642,8 @@
       "tier": "standard",
       "points": 3,
       "family": "five-tier-pagoda",
-      "built": true,
-      "builder": "contributor",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         189,
@@ -1147,50 +689,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p011/part.gltf",
-        "metaUrl": "parts/p011/part.json",
-        "title": "Five-Eave Timber Pagoda",
-        "note": "Five-storey civic pagoda with vermilion lacquer columns, bracketed dark cedar dougong galleries, five swept upturned glazed ceramic roofs, and a turned bronze spire.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3",
-        "bundle_sha256": "2c794cbcc9ec25f85a4337833d3b6ba8b79217c31ca5c13b5409ae1636e1376d",
-        "total_bytes": 1238417
-      },
-      "geometry": {
-        "triangles": 15910,
-        "vertices": 11769,
-        "parts": 67,
-        "materials": 6,
-        "textures": 16,
-        "height_m": 49,
-        "surface_area_m2": 12633.99,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.3917,
-        "distinct_normals": 1168,
-        "total_bytes": 1238417,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -13.923685073852539,
-            0,
-            -13.923685073852539
-          ],
-          "max": [
-            13.923685073852539,
-            49,
-            13.923685073852539
-          ],
-          "extent": [
-            27.847370147705078,
-            49,
-            27.847370147705078
-          ]
-        },
-        "fingerprint_hash": "19104a5f3a81112f51510e03b37a5b75d4d47dc3decb494828f90e99e147334f"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p012",
@@ -1256,9 +756,9 @@
       "tier": "starter",
       "points": 1,
       "family": "harbor-lighthouse",
-      "built": true,
-      "builder": "~towers-seed",
-      "arrivedAt": "2026-12-02T11:30:00Z",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
       "plot_center": [
         -231,
         0,
@@ -1284,7 +784,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p013.jpg",
+      "preview": "thumbs/slot-p013.svg",
       "detail": {
         "summary": "A tapered fluted limestone lighthouse turned with a smooth profile, ringed by cantilevered iron gallery brackets, a faceted Fresnel glass lantern room, and a patinated copper dome.",
         "tier": "starter",
@@ -1303,50 +803,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p013/part.gltf",
-        "metaUrl": "parts/p013/part.json",
-        "title": "The Harbor Lighthouse",
-        "note": "Tapered fluted limestone lighthouse with cantilevered iron gallery scrolls, glowing Fresnel lens room, and patinated copper dome.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "ab69de48ef06d012cd4d212dacf3eb4867e09bded86d8e0da6029b7e037d2eab",
-        "total_bytes": 325950
-      },
-      "geometry": {
-        "triangles": 11260,
-        "vertices": 7090,
-        "parts": 14,
-        "materials": 6,
-        "textures": 0,
-        "height_m": 36.3,
-        "surface_area_m2": 2313.41,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.8228,
-        "distinct_normals": 994,
-        "total_bytes": 325950,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -9.800000190734863,
-            0,
-            -9.800000190734863
-          ],
-          "max": [
-            9.800000190734863,
-            36.29999923706055,
-            9.800000190734863
-          ],
-          "extent": [
-            19.600000381469727,
-            36.29999923706055,
-            19.600000381469727
-          ]
-        },
-        "fingerprint_hash": "3bb0ba76881f7a84a6d9c3352c7ebf423efc65551f9bf960f9605145d5334ca5"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p014",
@@ -1355,9 +813,9 @@
       "tier": "starter",
       "points": 1,
       "family": "observatory-dome",
-      "built": true,
-      "builder": "~towers-seed",
-      "arrivedAt": "2026-12-02T11:40:00Z",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
       "plot_center": [
         -189,
         0,
@@ -1383,7 +841,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p014.jpg",
+      "preview": "thumbs/slot-p014.svg",
       "detail": {
         "summary": "A rusticated cylindrical stone observatory crowned by a ribbed patinated copper hemisphere with an open viewing slit, brass telescope tube, and curved exterior stone steps.",
         "tier": "starter",
@@ -1402,50 +860,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p014/part.gltf",
-        "metaUrl": "parts/p014/part.json",
-        "title": "The Observatory Dome",
-        "note": "Cylindrical ashlar stone observatory with curved exterior access stair, ribbed copper hemisphere dome, shutter rails, and brass telescope.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "5c5e1e319b6cd700ac8f1e15a8b13856d901f62554ca403ebcb6210120f61c64",
-        "total_bytes": 396025
-      },
-      "geometry": {
-        "triangles": 11896,
-        "vertices": 8902,
-        "parts": 42,
-        "materials": 6,
-        "textures": 0,
-        "height_m": 32.1,
-        "surface_area_m2": 3931.17,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.9253,
-        "distinct_normals": 1517,
-        "total_bytes": 396025,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -13.199999809265137,
-            0,
-            -13.199999809265137
-          ],
-          "max": [
-            13.199999809265137,
-            32.099998474121094,
-            13.199999809265137
-          ],
-          "extent": [
-            26.399999618530273,
-            32.099998474121094,
-            26.399999618530273
-          ]
-        },
-        "fingerprint_hash": "7ff925e30fd028500a3454a8c1d42132e5401c727fc2a1c05fae768bbb093f3e"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p015",
@@ -1454,9 +870,9 @@
       "tier": "showcase",
       "points": 6,
       "family": "spiral-belfry",
-      "built": true,
-      "builder": "~towers-seed",
-      "arrivedAt": "2026-12-02T11:50:00Z",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
       "plot_center": [
         -147,
         0,
@@ -1482,7 +898,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p015.jpg",
+      "preview": "thumbs/slot-p015.svg",
       "detail": {
         "summary": "A tall civic bell tower braced by helical stone and bronze ribs sweeping upward to an open arched belfry chamber with suspended lathe-turned bronze bells and an openwork spire.",
         "tier": "showcase",
@@ -1501,50 +917,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p015/part.gltf",
-        "metaUrl": "parts/p015/part.json",
-        "title": "The Spiral Belfry",
-        "note": "Sculptural civic bell tower with eight helical stone-and-bronze buttresses, open arched belfry housing four turned bronze bells, and openwork spire.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "45e9270c3ea3a5a809f6e92a6a25b26092bf8381ad1cce2ac72af903c4bdb5a0",
-        "total_bytes": 867449
-      },
-      "geometry": {
-        "triangles": 33068,
-        "vertices": 18818,
-        "parts": 29,
-        "materials": 6,
-        "textures": 0,
-        "height_m": 68.4,
-        "surface_area_m2": 7144.6,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.8635,
-        "distinct_normals": 1538,
-        "total_bytes": 867449,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -13.800000190734863,
-            0,
-            -13.800000190734863
-          ],
-          "max": [
-            13.800000190734863,
-            68.4000015258789,
-            13.800000190734863
-          ],
-          "extent": [
-            27.600000381469727,
-            68.4000015258789,
-            27.600000381469727
-          ]
-        },
-        "fingerprint_hash": "36e9ecbe55550f6325b9c5e8dfb837e4245a2f39c698dfdd9aa0f435205dfd0c"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p016",
@@ -1667,8 +1041,8 @@
       "tier": "standard",
       "points": 3,
       "family": "split-archive",
-      "built": true,
-      "builder": "msanchezgrice",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         -21,
@@ -1695,7 +1069,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p018-4de662592c17244fa3b91d20e290eb8187452a9add074a1d18372b1bea14c41f.jpg",
+      "preview": "thumbs/slot-p018.svg",
       "detail": {
         "summary": "Two slender red-brick archive shafts linked high above the avenue by a glazed arched reading bridge, with recessed limestone stringcourses and twin copper skylight lanterns.",
         "tier": "standard",
@@ -1714,50 +1088,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p018/part.gltf",
-        "metaUrl": "parts/p018/part.json",
-        "title": "The Braided Archive",
-        "note": "Paired brick archives share an arched reading bridge. Twin copper skylights rise above a public passage.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "4de662592c17244fa3b91d20e290eb8187452a9add074a1d18372b1bea14c41f",
-        "total_bytes": 1335806
-      },
-      "geometry": {
-        "triangles": 24796,
-        "vertices": 36456,
-        "parts": 237,
-        "materials": 8,
-        "textures": 0,
-        "height_m": 52.59,
-        "surface_area_m2": 6828.56,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1748,
-        "distinct_normals": 882,
-        "total_bytes": 1335806,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -13.600000381469727,
-            0,
-            -13.25
-          ],
-          "max": [
-            13.600000381469727,
-            52.59049987792969,
-            13.25
-          ],
-          "extent": [
-            27.200000762939453,
-            52.59049987792969,
-            26.5
-          ]
-        },
-        "fingerprint_hash": "ab2f86479b09c7dcb7d29b391c0022e9b1d2feca135ca72f8191878720a1c40f"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p019",
@@ -2165,8 +1497,8 @@
       "tier": "standard",
       "points": 3,
       "family": "botanical-pergola",
-      "built": true,
-      "builder": "msanchezgrice",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         -189,
@@ -2193,7 +1525,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p026-5ec5a88b8fa3d613cee1a8544547f39fc109ddf55d68cb7403bd393167d7de88.jpg",
+      "preview": "thumbs/slot-p026.svg",
       "detail": {
         "summary": "An iron-and-limestone vertical orangerie with arched double-height bays, sweeping curved iron trellises, terracotta cornice bands, and a glass mansard greenhouse crown.",
         "tier": "standard",
@@ -2212,50 +1544,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p026/part.gltf",
-        "metaUrl": "parts/p026/part.json",
-        "title": "The Citrus Stair",
-        "note": "A limestone orangerie rises through three curved garden terraces to a copper-ribbed greenhouse crown.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "5ec5a88b8fa3d613cee1a8544547f39fc109ddf55d68cb7403bd393167d7de88",
-        "total_bytes": 609681
-      },
-      "geometry": {
-        "triangles": 17968,
-        "vertices": 15658,
-        "parts": 117,
-        "materials": 11,
-        "textures": 0,
-        "height_m": 50.17,
-        "surface_area_m2": 5611.4,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.3673,
-        "distinct_normals": 1222,
-        "total_bytes": 609681,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -13.550000190734863,
-            0,
-            -13.699999809265137
-          ],
-          "max": [
-            13.550000190734863,
-            50.16999816894531,
-            13.699999809265137
-          ],
-          "extent": [
-            27.100000381469727,
-            50.16999816894531,
-            27.399999618530273
-          ]
-        },
-        "fingerprint_hash": "d5078f966d8e3cba8eee3cd3c6ca705bca93dd7f4c46548b00c3b1a61be48019"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p027",
@@ -2264,8 +1554,8 @@
       "tier": "showcase",
       "points": 6,
       "family": "civic-library",
-      "built": true,
-      "builder": "msanchezgrice",
+      "built": false,
+      "builder": null,
       "arrivedAt": null,
       "plot_center": [
         -147,
@@ -2292,7 +1582,7 @@
           14.5
         ]
       },
-      "preview": "shots/parts/p027-26b72d2d632b19dee795cab15321ddb9b2b6dd085fb37aa89e21c924f43fe033.jpg",
+      "preview": "thumbs/slot-p027.svg",
       "detail": {
         "summary": "A grand civic reading tower with deeply recessed arched book-stack bays, sweeping grand entrance steps, vertical limestone fins, and a glowing vaulted clerestory reading crown.",
         "tier": "showcase",
@@ -2311,50 +1601,8 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": {
-        "gltfUrl": "parts/p027/part.gltf",
-        "metaUrl": "parts/p027/part.json",
-        "title": "The Lamplight Stacks",
-        "note": "Sunken book bays and a barrel-vaulted lantern rise above a broad stair open to the street.",
-        "licence": "CC-BY-4.0",
-        "tool": "Blender",
-        "tool_version": "5.3.0",
-        "bundle_sha256": "26b72d2d632b19dee795cab15321ddb9b2b6dd085fb37aa89e21c924f43fe033",
-        "total_bytes": 2055142
-      },
-      "geometry": {
-        "triangles": 32488,
-        "vertices": 53052,
-        "parts": 488,
-        "materials": 14,
-        "textures": 0,
-        "height_m": 65.12,
-        "surface_area_m2": 21833.67,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1504,
-        "distinct_normals": 746,
-        "total_bytes": 2055142,
-        "file_count": 2,
-        "bounds": {
-          "min": [
-            -14,
-            0,
-            -13.850000381469727
-          ],
-          "max": [
-            14,
-            65.12000274658203,
-            13.850000381469727
-          ],
-          "extent": [
-            28,
-            65.12000274658203,
-            27.700000762939453
-          ]
-        },
-        "fingerprint_hash": "353a346a9b9464caa3874e39579463c590029be026cdc5944d363fb4de236ef1"
-      }
+      "part": null,
+      "geometry": null
     },
     {
       "id": "p028",

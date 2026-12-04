@@ -7,7 +7,7 @@ import { inspectGltfGeometry } from '../tools/desk-check/lib/glb-geometry.mjs';
 import { createPresenceController } from '../src/presence.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const seedP013 = readFileSync(join(ROOT, 'parts/p013/part.gltf'), 'utf8');
+const seedP013 = readFileSync(join(ROOT, 'test/fixtures/p001/part.gltf'), 'utf8');
 
 describe('Independent security audit regressions (towers-blender)', () => {
   it('rejects sheared cancelling node.matrix transforms that explode in Three.js decompose()', () => {

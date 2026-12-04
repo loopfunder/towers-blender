@@ -6,12 +6,17 @@ import { it } from 'node:test';
 import { makeReplay, replayFrame } from '../src/replay.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../parts/index.json', import.meta.url), 'utf8'));
-const seed = catalogue.items.find(item => item.id === 'p001');
+const baseP1 = catalogue.items.find(item => item.id === 'p001');
+const baseP2 = catalogue.items.find(item => item.id === 'p002');
+const syntheticPart = { title: 'Seed Fixture Tower', note: 'Fixture', licence: 'CC0-1.0', tool: 'Blender', tool_version: '4.2', bundle_sha256: 'a'.repeat(64) };
+const syntheticGeom = { triangles: 4000, materials: 4, parts: 6, height_m: 32, footprint_m: [18, 18] };
+const seed = { ...baseP1, built: true, builder: '~seed', arrivedAt: '2026-12-01T00:00:00Z', part: baseP1.part || syntheticPart, geometry: baseP1.geometry || syntheticGeom };
+const seed2 = { ...baseP2, built: true, builder: '~seed', arrivedAt: '2026-12-01T01:00:00Z', part: baseP2.part || syntheticPart, geometry: baseP2.geometry || syntheticGeom };
 const slot = catalogue.items.find(item => item.id === 'p018');
 const archive = { ...slot, built: true, builder: '~sol-builder', arrivedAt: null,
   part: { ...seed.part, title: 'The Braided Archive' }, geometry: seed.geometry };
 const vacancy = { ...slot, id: 'p019', item_id: 'p019', built: false, builder: null, part: null };
-const index = { ...catalogue, items: [seed, catalogue.items.find(item => item.id === 'p002'), archive, vacancy] };
+const index = { ...catalogue, items: [seed, seed2, archive, vacancy] };
 const app = new URL('../src/app.js', import.meta.url);
 const viewerModule = 'data:text/javascript,' + encodeURIComponent(
   'export const createCityViewer = options => globalThis.testCityViewer(options);',

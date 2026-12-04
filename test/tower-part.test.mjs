@@ -8,12 +8,12 @@ import { verifyPartBundle } from '../tools/desk-check/tower-part.mjs';
 import { parseEmbeddedGltf } from '../src/gltf-loader.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SEED_IDS = ['p001', 'p002', 'p003', 'p013', 'p014', 'p015'];
+const SEED_IDS = ['p001'];
 
 function loadSeedBundle(id) {
-  const gltfText = readFileSync(join(ROOT, 'parts', id, 'part.gltf'), 'utf8');
-  const metaText = readFileSync(join(ROOT, 'parts', id, 'part.json'), 'utf8');
-  const spec = JSON.parse(readFileSync(join(ROOT, 'desk/items', `${id}.json`), 'utf8')).spec;
+  const gltfText = readFileSync(join(ROOT, 'test/fixtures/p001/part.gltf'), 'utf8');
+  const metaText = readFileSync(join(ROOT, 'test/fixtures/p001/part.json'), 'utf8');
+  const spec = JSON.parse(readFileSync(join(ROOT, 'desk/items/p012.json'), 'utf8')).spec;
   return {
     spec,
     files: [

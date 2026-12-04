@@ -12,13 +12,13 @@ test('a published model photo follows its verified bundle and stays off vacant l
   t.after(() => rmSync(root, { recursive: true, force: true }));
   cpSync(join(source, 'desk'), join(root, 'desk'), { recursive: true });
   mkdirSync(join(root, 'parts'));
-  const id = 'p001';
-  cpSync(join(source, 'parts', id), join(root, 'parts', id), { recursive: true });
+  const id = 'p012';
+  cpSync(join(source, 'test/fixtures/p001'), join(root, 'parts', id), { recursive: true });
   mkdirSync(join(root, 'shots/parts'), { recursive: true });
   const rows = () => buildIndexData(root, { local: true }).items;
   const built = () => rows().find(row => row.item_id === id);
   const preview = row => row.preview;
-  const generated = 'thumbs/slot-p001.svg';
+  const generated = 'thumbs/slot-p012.svg';
   const digest = built().part.bundle_sha256;
   const legacy = 'shots/parts/' + id + '.jpg';
   const photo = 'shots/parts/' + id + '-' + digest + '.jpg';
