@@ -20,23 +20,23 @@ const PRESETS = {
 
 export function createCityViewer({ container, plateLayer, onSelect }) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xede7dc);
-  scene.fog = new THREE.Fog(0xede7dc, 260, 920);
+  scene.background = new THREE.Color(0xb8cbe0);
+  scene.fog = new THREE.Fog(0xb8cbe0, 320, 1080);
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 2400);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 0.94;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
-  const hemi = new THREE.HemisphereLight(0xf6f0e4, 0x8e8679, 0.92);
+  const hemi = new THREE.HemisphereLight(0x9bb8d8, 0x3d3832, 0.44);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff1dc, 2.35);
-  sun.position.set(160, 210, 140);
+  const sun = new THREE.DirectionalLight(0xffe2be, 2.65);
+  sun.position.set(220, 118, 165);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -280;
@@ -53,7 +53,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   const deckD = bounds.maxZ - bounds.minZ + 24;
   const deck = new THREE.Mesh(
     new THREE.BoxGeometry(deckW, 1.2, deckD),
-    new THREE.MeshStandardMaterial({ color: 0x3b3d40, roughness: 0.88, metalness: 0.05 }),
+    new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.9, metalness: 0.04 }),
   );
   deck.position.set(0, -0.68, 0);
   deck.receiveShadow = true;
@@ -61,16 +61,16 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
 
   const harbor = new THREE.Mesh(
     new THREE.PlaneGeometry(2400, 2400),
-    new THREE.MeshStandardMaterial({ color: 0x223b4c, roughness: 0.22, metalness: 0.14 }),
+    new THREE.MeshStandardMaterial({ color: 0x162b3a, roughness: 0.18, metalness: 0.16 }),
   );
   harbor.rotation.x = -Math.PI / 2;
   harbor.position.y = -1.3;
   scene.add(harbor);
 
-  // Subtle architectural lot pads for all 120 grid slots
+  // Grounded weathered granite lot pads for all 120 grid slots
   const padGeo = new THREE.BoxGeometry(PLOT_SIZE, 0.16, PLOT_SIZE);
-  const openPadMat = new THREE.MeshStandardMaterial({ color: 0xd9d1c2, roughness: 0.88 });
-  const builtPadMat = new THREE.MeshStandardMaterial({ color: 0xc8bfae, roughness: 0.82 });
+  const openPadMat = new THREE.MeshStandardMaterial({ color: 0x6b6760, roughness: 0.9 });
+  const builtPadMat = new THREE.MeshStandardMaterial({ color: 0x57544f, roughness: 0.85 });
   const padMeshes = new Map();
   for (let n = 1; n <= COLUMNS * ROWS; n++) {
     const id = `p${String(n).padStart(3, '0')}`;
@@ -133,14 +133,14 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       sun.intensity = 0.72;
       renderer.toneMappingExposure = 1.0;
     } else {
-      scene.background.setHex(0xede7dc);
-      scene.fog.color.setHex(0xede7dc);
-      hemi.color.setHex(0xf6f0e4);
-      hemi.groundColor.setHex(0x8e8679);
-      hemi.intensity = 0.92;
-      sun.color.setHex(0xfff1dc);
-      sun.intensity = 2.35;
-      renderer.toneMappingExposure = 1.08;
+      scene.background.setHex(0xb8cbe0);
+      scene.fog.color.setHex(0xb8cbe0);
+      hemi.color.setHex(0x9bb8d8);
+      hemi.groundColor.setHex(0x3d3832);
+      hemi.intensity = 0.44;
+      sun.color.setHex(0xffe2be);
+      sun.intensity = 2.65;
+      renderer.toneMappingExposure = 0.94;
     }
   }
 

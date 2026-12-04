@@ -1,8 +1,16 @@
-# Rung 2/3 Visual Quality Gauntlet
+# Rung 2/3 Architectural Quality Gauntlet — City of Towers
 
-Every new contribution to Ten Thousand Blender Objects must clear both structural checks and the two-pass **Visual Quality Gauntlet** before merging:
+Every new tower (Starter, Standard, and Showcase) must pass both `desk-check` (which now **hard-requires at least 2 embedded PBR textures**) and the two-pass **Visual Quality Gauntlet** before submission:
 
-1. **Baked PBR Surface Realism (Rung 2):** Flat single-color primitives are no longer sufficient for Showcase or Standard hero objects. Use UV-mapped PBR materials (`BaseColor`, `Roughness`, `Normal`, and optional `KHR_materials_clearcoat`) embedded directly inside `part.gltf` (up to 24 embedded textures, zero external URIs, up to 8 MiB).
-2. **Pass 1 — Build & 4-View Cycles Lookdev:** Render a 4-view Cycles contact sheet (Hero 3/4, Opposite 3/4, Low Angle, Macro Close-Up) under dramatic `AgX - High Contrast` studio lighting (`studio_dramatic` preset on the Modal L4 worker or local Blender Cycles).
-3. **Critique Against the Gold Standard:** Inspect all four views against `o0017` (Lever Espresso Machine), `o0032` (Brass Refracting Telescope), and `o0081` (Victorian Compound Microscope). Fix any floating/misaligned attachments, faceted curves, flat un-textured planes, or unreadable dials.
-4. **Pass 2 — Refine & Verify:** Re-render all four angles, confirm visual craft >= 8.5/10 across Silhouette, Micro-Detail, PBR Material Realism, and Lighting Readability, and run `node tools/desk-check/local.mjs parts/<id>` until it prints `ACCEPTED`.
+1. **Realistic, Non-Pastel Architectural Materials (Hard Requirement):**
+   - **Never use flat untextured colors or pastel/toy palettes** (no pastel mint, baby blue, pale salmon, candy pink, lavender, or chalky unweathered white plaster).
+   - Build with **balanced, realistic architectural palettes**: weathered warm limestone or sandstone (`#9e9382`), dark basalt/granite plinths (`#464440`), kiln-fired terracotta or red-brown brick (`#7d3f2d`), dark slate/zinc standing-seam roofs (`#3a434d`), aged bronze or oxidized dark copper (`#3e5c52` / `#6e4f32`), oiled oak/walnut timber (`#5c3e26`), and dark tinted reflective glass (`#1d2c36`, roughness `<= 0.12`).
+   - Embed **Cycles-baked PBR textures** (`BaseColor` with ambient-occlusion grime in recesses and mortar/course variation, `Roughness` contrasting matte masonry `>= 0.65` against metal/glass `<= 0.30`, and `Normal` relief — up to 24 embedded images, zero external URIs).
+2. **Real Architectural Craft & Proportions:**
+   - Grounded plinth/entry level with steps, recessed doorways, window reveals with dark mullions, string courses, cornices, roof structures, and fine metalwork — never smooth stacked primitive cylinders or floating boxes.
+3. **Pass 1 — Build & 4-View Cycles Lookdev:**
+   - Run `node tools/gauntlet-render.mjs parts/<id>` and `node tools/gauntlet-rubric.mjs parts/<id>` (target `>= 85/100`).
+   - Render the 4-view Cycles contact sheet under golden-hour directional sunlight (`golden_hour` preset, `AgX - Medium High Contrast`).
+4. **Critique & Pass 2 — Refine Until It Reads Like a Real Building:**
+   - Inspect all four views for floating parts, backward faces, chalky/pastel materials, plastic sheen, or blocky silhouettes.
+   - Fix every flaw, deepen material weathering and contrast, re-render all four views, and confirm `node tools/desk-check/local.mjs parts/<id>` prints `ACCEPTED` before submitting.

@@ -222,6 +222,17 @@ export function verifyPartBundle({
   }
 
   // Craft & richness checks
+  // Already-merged early towers (before the Rung 2/3 PBR texture floor) are grandfathered for index rebuilds;
+  // every new tower across all tiers (starter, standard, showcase) must embed real baked PBR textures.
+  const LEGACY_UNTEXTURED_PLOTS = new Set([
+    'p001', 'p002', 'p003', 'p004', 'p005', 'p006', 'p007', 'p008', 'p010', 'p013', 'p014', 'p015', 'p018', 'p026', 'p027',
+  ]);
+  const minTextures = limits.min_textures ?? (LEGACY_UNTEXTURED_PLOTS.has(itemId) ? 0 : 2);
+  if (geom.textures < minTextures) {
+    return fail(
+      `found ${geom.textures} embedded PBR texture(s), this plot requires at least ${minTextures} baked PBR textures (albedo + roughness/normal maps); flat untextured colors are not accepted`,
+    );
+  }
   if (limits.min_parts !== undefined && geom.parts < limits.min_parts) {
     return fail(`found ${geom.parts} mesh parts, this plot needs at least ${limits.min_parts}`);
   }
