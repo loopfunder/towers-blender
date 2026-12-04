@@ -13,7 +13,7 @@ const CHUNK_JSON = 0x4e4f534a; // "JSON"
 const CHUNK_BIN = 0x004e4942; // "BIN\0"
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
-export const MAX_GLTF_BYTES = 2 * 1024 * 1024; // 2 MiB Rung 1 bundle cap
+export const MAX_GLTF_BYTES = 8 * 1024 * 1024; // 2 MiB Rung 1 bundle cap
 const MAX_GLB_BYTES = 8 * 1024 * 1024;
 const MAX_JSON_CHUNK = 2 * 1024 * 1024;
 const HARD_MAX_TRIANGLES = 120_000;
@@ -82,6 +82,7 @@ const MAX_STRING_META_CHARS = 256;
 export const ALLOWED_EXTENSIONS = new Set([
   'KHR_texture_transform',
   'KHR_materials_emissive_strength',
+  'KHR_materials_clearcoat',
 ]);
 
 const DATA_BUFFER_URI_RE = /^data:application\/(?:octet-stream|gltf-buffer);base64,([A-Za-z0-9+/]+={0,2})$/;
@@ -1101,7 +1102,7 @@ export function inspectGltfDocument(doc, buffers, limits = {}) {
 
   const maxTriangles = Math.min(limits.maxTriangles ?? HARD_MAX_TRIANGLES, HARD_MAX_TRIANGLES);
   const maxVertices = Math.min(limits.maxVertices ?? HARD_MAX_VERTICES, HARD_MAX_VERTICES);
-  const maxTextures = limits.maxTextures ?? 8;
+  const maxTextures = limits.maxTextures ?? 24;
   const maxTextureDim = limits.maxTextureDim ?? 1024;
   const requireMaterial = limits.requireMaterial ?? true;
 

@@ -151,7 +151,7 @@ export function verifyPartBundle({
   const maxVertices = limits.max_vertices ?? Math.max(100_000, maxTriangles * 3);
   const maxDegenerateRatio = limits.max_degenerate_ratio ?? 0.02;
   const maxTextureDim = limits.max_texture_dim ?? 1024;
-  const maxTextures = limits.max_textures ?? 8;
+  const maxTextures = limits.max_textures ?? 24;
 
   const gltfBytes = Buffer.byteLength(gltfFile.text, 'utf8');
   if (gltfBytes > MAX_GLTF_BYTES) {

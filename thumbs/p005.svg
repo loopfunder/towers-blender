@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+  <defs>
+    <clipPath id="hdr"><rect x="10" y="6" width="162" height="22"/></clipPath>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#e4dccd" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="240" height="180" rx="8" fill="#f5f1e8" stroke="#d8cfc0" stroke-width="1"/>
+  <rect x="12" y="34" width="216" height="118" rx="4" fill="url(#grid)"/>
+  <g clip-path="url(#hdr)">
+    <text x="12" y="21" font-family="ui-sans-serif,system-ui,sans-serif" font-size="8.6" font-weight="600" fill="#23201b">P005 Cedar Terrace Tower</text>
+  </g>
+  <rect x="176" y="9" width="54" height="16" rx="8" fill="#9b5c22"/>
+  <text x="203" y="20" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" font-weight="600" fill="#ffffff">STANDARD</text>
+  <line x1="12" y1="30" x2="228" y2="30" stroke="#dfd7c9" stroke-width="1"/>
+
+  <g stroke="#cfc6b5" stroke-width="0.7" stroke-dasharray="2 2">
+    <line x1="38" y1="81" x2="218" y2="81"/>
+    <line x1="38" y1="115" x2="218" y2="115"/>
+  </g>
+  <line x1="18" y1="148" x2="222" y2="148" stroke="#7e7365" stroke-width="1.4"/>
+  <line x1="120" y1="38" x2="120" y2="148" stroke="#9b5c22" stroke-opacity="0.2" stroke-width="0.8" stroke-dasharray="3 3"/>
+
+  <rect x="74" y="81" width="92" height="67" fill="none" stroke="#9b5c22" stroke-opacity="0.35" stroke-width="0.9" stroke-dasharray="3 3" rx="2"/>
+  <rect x="93.0" y="138.8" width="54" height="9.2" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M85.0,141.8 Q120,133.8 155.0,141.8 L147.0,144.8 L93.0,144.8Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><rect x="97.0" y="128.0" width="46" height="9.2" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M89.0,131.0 Q120,123.0 151.0,131.0 L143.0,134.0 L97.0,134.0Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><rect x="101.0" y="117.2" width="38" height="9.2" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M93.0,120.2 Q120,112.2 147.0,120.2 L139.0,123.2 L101.0,123.2Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><rect x="105.0" y="106.4" width="30" height="9.2" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M97.0,109.4 Q120,101.4 143.0,109.4 L135.0,112.4 L105.0,112.4Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><rect x="109.0" y="96.7" width="22" height="9.2" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M101.0,99.7 Q120,91.7 139.0,99.7 L131.0,102.7 L109.0,102.7Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><line x1="120" y1="94" x2="120" y2="98.3" stroke="#2c6e5a" stroke-width="2"/>
+
+  <g stroke="#6c6255" stroke-width="0.8">
+    <line x1="42" y1="81" x2="42" y2="148"/>
+    <line x1="39" y1="81" x2="45" y2="81"/>
+    <line x1="39" y1="115" x2="45" y2="115"/>
+    <line x1="39" y1="148" x2="45" y2="148"/>
+  </g>
+  <text x="36" y="84" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.2" fill="#5e564a">68m</text>
+  <text x="36" y="118" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.2" fill="#5e564a">34m</text>
+  <text x="218" y="46" text-anchor="end" font-family="ui-monospace,monospace" font-size="6.8" fill="#6f6659">8k–25k tris</text>
+  <text x="12" y="168" font-family="ui-monospace,monospace" font-size="7.6" fill="#5e564a">ROW 1 COL 5 · 30×30m LOT</text>
+  <text x="228" y="168" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.6" font-weight="600" fill="#9b5c22">BUILT</text>
+</svg>

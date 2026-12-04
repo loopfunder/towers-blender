@@ -312,6 +312,7 @@ tierFilterEl.addEventListener('change', renderList);
 const activity = watchActivity({
   onUpdate(state) {
     liveMap = state.live;
+    viewer.setLiveConstruction(liveMap);
     const latest = state.recent[0];
     liveStatusEl.textContent = latest
       ? `Live · ${latest.item_id.toUpperCase()} ${latest.kind} (${relativeTime(latest.at)})`

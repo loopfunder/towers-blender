@@ -344,6 +344,86 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('resize', resize);
 
+  // Tier 1 Live Construction Site: animated amber tower cranes + pulsing beacons on active claimed plots
+  const craneGroups = new Map();
+  const cranePlates = new Map();
+  const risingModels = [];
+  const craneMat = new THREE.MeshStandardMaterial({ color: 0xe59a1a, roughness: 0.42, metalness: 0.35 });
+  const beaconMat = new THREE.MeshStandardMaterial({ color: 0xffb703, emissive: 0xff8800, emissiveIntensity: 1.4, roughness: 0.2 });
+
+  function makeCraneGroup(center, height = 34) {
+    const g = new THREE.Group();
+    g.position.set(center.x, 0, center.z);
+    // Vertical steel lattice mast
+    const mast = new THREE.Mesh(new THREE.BoxGeometry(1.6, height, 1.6), craneMat);
+    mast.position.set(6, height * 0.5, 6);
+    g.add(mast);
+    // Rotating horizontal jib boom + counter-jib
+    const jibPivot = new THREE.Group();
+    jibPivot.position.set(6, height, 6);
+    const jib = new THREE.Mesh(new THREE.BoxGeometry(20, 1.1, 1.1), craneMat);
+    jib.position.set(-4, 0.5, 0);
+    const cable = new THREE.Mesh(new THREE.BoxGeometry(0.25, height * 0.45, 0.25), craneMat);
+    cable.position.set(-11, -height * 0.22, 0);
+    const beacon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), beaconMat);
+    beacon.position.set(0, 2.0, 0);
+    jibPivot.add(jib, cable, beacon);
+    g.add(jibPivot);
+    g.userData = { jibPivot, beacon, height, center };
+    return g;
+  }
+
+  function setLiveConstruction(liveMap) {
+    const active = liveMap instanceof Map ? liveMap : new Map();
+    for (const [id, cg] of craneGroups.entries()) {
+      if (!active.has(id) || builtGroups.has(id)) {
+        scene.remove(cg);
+        craneGroups.delete(id);
+        const pel = cranePlates.get(id);
+        if (pel) { pel.remove(); cranePlates.delete(id); }
+      }
+    }
+    for (const [id, info] of active.entries()) {
+      if (builtGroups.has(id) || craneGroups.has(id)) continue;
+      const c = plotCenter(id);
+      if (!c) continue;
+      const cg = makeCraneGroup(c, 34);
+      scene.add(cg);
+      craneGroups.set(id, cg);
+      const badge = document.createElement('div');
+      badge.className = 'plate is-live';
+      const strong = document.createElement('strong');
+      strong.textContent = `${id.toUpperCase()} · Building now`;
+      const span = document.createElement('span');
+      span.textContent = typeof info === 'string' ? info : (info?.handle || 'Agent active');
+      badge.append(strong, span);
+      plateLayer.appendChild(badge);
+      cranePlates.set(id, badge);
+    }
+  }
+
+  async function installLivePiece(item) {
+    if (!item || !item.id || builtGroups.has(item.id) || !item.part?.gltfUrl) return;
+    const c = plotCenter(item.id);
+    if (!c) return;
+    try {
+      const model = await loadPartModel(item.part.gltfUrl);
+      model.position.set(c.x, 0, c.z);
+      model.scale.set(1, 0.04, 1);
+      model.userData = { id: item.id, kind: 'built' };
+      scene.add(model);
+      builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 36 });
+      plateEls.set(item.id, makePlate(item));
+      risingModels.push({ model, progress: 0.04 });
+      const cg = craneGroups.get(item.id);
+      if (cg) { scene.remove(cg); craneGroups.delete(item.id); }
+      const cp = cranePlates.get(item.id);
+      if (cp) { cp.remove(); cranePlates.delete(item.id); }
+    } catch (err) {
+      console.error('Live piece install failed:', err);
+    }
+  }
+
   const proj = new THREE.Vector3();
   function updatePlates() {
     const w = renderer.domElement.clientWidth;
@@ -361,8 +441,28 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       el.style.opacity = '1';
       el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
+    for (const [id, cg] of craneGroups.entries()) {
+      const el = cranePlates.get(id);
+      if (!el) continue;
+      proj.set(cg.userData.center.x, cg.userData.height + 6, cg.userData.center.z).project(camera);
+      if (proj.z > 1 || proj.z < -1) { el.style.opacity = '0'; continue; }
+      const x = (proj.x * 0.5 + 0.5) * w;
+      const y = (-proj.y * 0.5 + 0.5) * h;
+      el.style.opacity = '1';
+      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
   }
 
+    for (const [id, cg] of craneGroups.entries()) {
+      const el = cranePlates.get(id);
+      if (!el) continue;
+      proj.set(cg.userData.center.x, cg.userData.height + 6, cg.userData.center.z).project(camera);
+      if (proj.z > 1 || proj.z < -1) { el.style.opacity = '0'; continue; }
+      const x = (proj.x * 0.5 + 0.5) * w;
+      const y = (-proj.y * 0.5 + 0.5) * h;
+      el.style.opacity = '1';
+      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
   let raf = 0;
   function tick() {
     if (mode === 'walk') {
@@ -371,6 +471,18 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       if (keys.has('KeyS') || keys.has('ArrowDown')) stepWalk(-spd, 0);
       if (keys.has('KeyA') || keys.has('ArrowLeft')) stepWalk(0, -spd);
       if (keys.has('KeyD') || keys.has('ArrowRight')) stepWalk(0, spd);
+    }
+    const nowSec = performance.now() * 0.001;
+    for (const cg of craneGroups.values()) {
+      cg.userData.jibPivot.rotation.y = Math.sin(nowSec * 0.45) * 0.85;
+      const pulse = 0.85 + 0.35 * Math.sin(nowSec * 4.0);
+      cg.userData.beacon.scale.set(pulse, pulse, pulse);
+    }
+    for (let i = risingModels.length - 1; i >= 0; i--) {
+      const r = risingModels[i];
+      r.progress = Math.min(1, r.progress + 0.03);
+      r.model.scale.set(1, r.progress, 1);
+      if (r.progress >= 1) risingModels.splice(i, 1);
     }
     renderer.render(scene, camera);
     updatePlates();
@@ -390,6 +502,8 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     setVisibleIds,
     selectItem,
     stepWalk,
+    setLiveConstruction,
+    installLivePiece,
     dispose() {
       cancelAnimationFrame(raf);
       renderer.dispose();
