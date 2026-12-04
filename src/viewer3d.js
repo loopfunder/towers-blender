@@ -2,8 +2,11 @@
 // Supports Orbit and eye-level Walk street mode along the city avenues, Day and Dusk lighting,
 // clickable maker plaques, open plot lot outlines with height-band wireframes, and replay visibility.
 import * as THREE from '../vendor/three.mjs';
-import { loadPartModel } from './gltf-loader.js';
-import { COLUMNS, gridBounds, PITCH, PLOT_SIZE, ROWS, plotCenter } from './city-grid.js';
+import { detectBrowserDevice, renderCaps } from './gpu-budget.js';
+import { createPieceStreamer, viewFromCamera } from './piece-streamer.js';
+import { declutterPlates } from './plate-layout.js';
+import { setTextureClass } from './gltf-loader.js';
+import { COLUMNS, framePresets, gridBounds, PITCH, PLOT_SIZE, ROWS, plotCenter } from './city-grid.js';
 
 const TIER_COLORS = {
   starter: 0x2c6e5a,
@@ -155,19 +158,22 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   scene.fog = new THREE.Fog(0xd8cfc2, 360, 1220);
 
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 2600);
+  const caps = renderCaps(detectBrowserDevice());
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(caps.pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
 
   const dayEnvRT = buildCityEnvironment(renderer, 'day');
   const duskEnvRT = buildCityEnvironment(renderer, 'dusk');
   scene.environment = dayEnvRT.texture;
   scene.environmentIntensity = 0.92;
+  // tower textures are built with the same texture class the renderer made for the sky
+  setTextureClass(dayEnvRT.texture.constructor);
 
   const hemi = new THREE.HemisphereLight(0xa9c8e8, 0x52493f, 0.58);
   scene.add(hemi);
@@ -175,7 +181,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   const sun = new THREE.DirectionalLight(0xffe1b8, 2.85);
   sun.position.set(240, 145, 175);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(caps.shadowMapSize, caps.shadowMapSize);
   sun.shadow.camera.left = -280;
   sun.shadow.camera.right = 280;
   sun.shadow.camera.top = 280;
@@ -184,7 +190,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   sun.shadow.camera.far = 920;
   sun.shadow.bias = -0.00035;
   sun.shadow.normalBias = 0.08;
-  sun.shadow.radius = 2;
+  sun.shadow.radius = caps.softShadows ? 2 : 1;
   scene.add(sun);
 
   // Subtle warm street / window bounce fill so shadowed facades keep warm architectural relief
@@ -249,8 +255,51 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   const builtGroups = new Map();
   const openWireframes = new Map();
   const plateEls = new Map();
+  const plateSizes = new Map();
   const pickTargets = [];
   const keys = new Set();
+  let presets = PRESETS;
+  let cameraTouched = false;
+
+  // Towers stream in and out of GPU memory by distance; far ones show a plain massing block.
+  const streamer = createPieceStreamer({
+    caps: { ...caps, maxAnisotropy: Math.min(caps.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()) },
+    proxyColor: 0xb4ab9c,
+  });
+  if (typeof window !== 'undefined') window.__gpuBudget = () => streamer.stats();
+  const walkLook = new THREE.Vector3();
+
+  function pickedId(obj) {
+    for (let o = obj; o; o = o.parent) if (o.userData?.id) return o.userData.id;
+    return null;
+  }
+
+  // A built tower: a holder group on its plot that the streamer fills with the model or a block.
+  function addTower(item, c) {
+    const height = item.geometry?.height_m ?? 36;
+    const holder = new THREE.Group();
+    holder.position.set(c.x, 0, c.z);
+    holder.userData = { id: item.id, kind: 'built' };
+    scene.add(holder);
+    pickTargets.push(holder);
+    builtGroups.set(item.id, { group: holder, center: c, height });
+    plateEls.set(item.id, makePlate(item));
+    const foot = item.geometry?.footprint_m;
+    streamer.add({
+      id: item.id,
+      url: item.part.gltfUrl,
+      holder,
+      center: [c.x, height * 0.5, c.z],
+      radius: Math.max(16, height * 0.5),
+      proxySize: [(foot?.[0] ?? 22) * 0.92, height * 0.94, (foot?.[1] ?? 22) * 0.92],
+    });
+    return holder;
+  }
+
+  function refreshPresets() {
+    const built = [...builtGroups.values()].map((e) => ({ x: e.center.x, z: e.center.z, height: e.height }));
+    presets = framePresets(built, camera.aspect, camera.fov) ?? PRESETS;
+  }
 
   function syncCamera() {
     if (mode === 'orbit') {
@@ -365,29 +414,16 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       const c = plotCenter(item.id);
       if (!c) continue;
       if (item.built && item.part?.gltfUrl) {
+        if (builtGroups.has(item.id)) continue;
         const pad = padMeshes.get(item.id);
         if (pad) pad.material = builtPadMat;
-        try {
-          const model = await loadPartModel(item.part.gltfUrl);
-          model.position.set(c.x, 0, c.z);
-          model.userData = { id: item.id, kind: 'built' };
-          model.traverse((obj) => {
-            if (obj.isMesh) {
-              obj.userData = { id: item.id, kind: 'built' };
-              pickTargets.push(obj);
-            }
-          });
-          scene.add(model);
-          builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 36 });
-          plateEls.set(item.id, makePlate(item));
-        } catch (err) {
-          console.error(`Failed loading ${item.id}:`, err);
-        }
+        addTower(item, c);
       } else {
         const hb = item.height_band ?? { min_m: 18, max_m: 42 };
         const h = (hb.min_m + hb.max_m) * 0.5;
         const box = new THREE.BoxGeometry(27, h, 27);
         const edges = new THREE.EdgesGeometry(box);
+        box.dispose();
         const mat = new THREE.LineBasicMaterial({
           color: TIER_COLORS[item.tier] ?? 0x2c6e5a,
           transparent: true,
@@ -408,10 +444,16 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
         pickTargets.push(hit);
       }
     }
+    refreshPresets();
+    // Open on the towers that exist, unless the visitor (or a #plot link) already moved the camera.
+    if (!cameraTouched && mode === 'orbit') { focusPreset('skyline'); cameraTouched = false; }
+    streamer.update(viewFromCamera(camera, target), { force: true });
+    await streamer.settle();
   }
 
   function focusPreset(name) {
-    const p = PRESETS[name] ?? PRESETS.skyline;
+    const p = presets[name] ?? presets.skyline;
+    cameraTouched = true;
     mode = 'orbit';
     target.set(...p.target);
     const off = new THREE.Vector3(...p.pos).sub(target);
@@ -424,6 +466,8 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   function focusPlot(id, height = builtGroups.get(id)?.height ?? 30) {
     const c = plotCenter(id);
     if (!c) return;
+    cameraTouched = true;
+    streamer.setPinned(builtGroups.has(id) ? [id] : []);
     mode = 'orbit';
     target.set(c.x, height * 0.45, c.z);
     sphRadius = Math.max(58, height * 1.55);
@@ -433,6 +477,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
 
   function setMode(nextMode) {
     mode = nextMode === 'walk' ? 'walk' : 'orbit';
+    cameraTouched = true;
     if (mode === 'walk') {
       walkPos.set(-252, 2.2, -168);
       walkYaw = Math.PI * 0.45;
@@ -471,6 +516,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   renderer.domElement.addEventListener('pointerdown', (e) => {
     dragging = true;
     moved = false;
+    cameraTouched = true;
     lastX = e.clientX;
     lastY = e.clientY;
     renderer.domElement.setPointerCapture(e.pointerId);
@@ -500,15 +546,15 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(pickTargets, false);
-      if (hits.length > 0 && hits[0].object.userData?.id) {
-        onSelect?.(hits[0].object.userData.id);
-      }
+      const hits = raycaster.intersectObjects(pickTargets, true);
+      const id = hits.length > 0 ? pickedId(hits[0].object) : null;
+      if (id) onSelect?.(id);
     }
   });
 
   renderer.domElement.addEventListener('wheel', (e) => {
     e.preventDefault();
+    cameraTouched = true;
     if (mode === 'orbit') {
       sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 28, 520);
       syncCamera();
@@ -586,28 +632,21 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     if (!item || !item.id || builtGroups.has(item.id) || !item.part?.gltfUrl) return;
     const c = plotCenter(item.id);
     if (!c) return;
-    try {
-      const model = await loadPartModel(item.part.gltfUrl);
-      model.position.set(c.x, 0, c.z);
-      model.scale.set(1, 0.04, 1);
-      model.userData = { id: item.id, kind: 'built' };
-      scene.add(model);
-      builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 36 });
-      plateEls.set(item.id, makePlate(item));
-      risingModels.push({ model, progress: 0.04 });
-      const cg = craneGroups.get(item.id);
-      if (cg) { scene.remove(cg); craneGroups.delete(item.id); }
-      const cp = cranePlates.get(item.id);
-      if (cp) { cp.remove(); cranePlates.delete(item.id); }
-    } catch (err) {
-      console.error('Live piece install failed:', err);
-    }
+    const holder = addTower(item, c);
+    holder.scale.set(1, 0.04, 1);
+    risingModels.push({ model: holder, progress: 0.04 });
+    const cg = craneGroups.get(item.id);
+    if (cg) { scene.remove(cg); craneGroups.delete(item.id); }
+    const cp = cranePlates.get(item.id);
+    if (cp) { cp.remove(); cranePlates.delete(item.id); }
+    refreshPresets();
   }
 
   const proj = new THREE.Vector3();
   function updatePlates() {
     const w = renderer.domElement.clientWidth;
     const h = renderer.domElement.clientHeight;
+    const shown = [];
     for (const [id, entry] of builtGroups.entries()) {
       const el = plateEls.get(id);
       if (!el || !entry.group.visible) continue;
@@ -616,10 +655,16 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
         el.style.opacity = '0';
         continue;
       }
-      const x = (proj.x * 0.5 + 0.5) * w;
-      const y = (-proj.y * 0.5 + 0.5) * h;
-      el.style.opacity = '1';
-      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      if (!plateSizes.has(id)) plateSizes.set(id, [el.offsetWidth || 180, el.offsetHeight || 42]);
+      const [pw, ph] = plateSizes.get(id);
+      shown.push({ id, el, x: (proj.x * 0.5 + 0.5) * w, y: (-proj.y * 0.5 + 0.5) * h, w: pw, h: ph, depth: proj.z, pinned: id === selectedId });
+    }
+    const keep = declutterPlates(shown);
+    for (const s of shown) {
+      const on = keep.has(s.id);
+      s.el.style.opacity = on ? '1' : '0';
+      s.el.style.pointerEvents = on ? '' : 'none';
+      if (on) s.el.style.transform = `translate(-50%, -100%) translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
     }
     for (const [id, cg] of craneGroups.entries()) {
       const el = cranePlates.get(id);
@@ -654,6 +699,12 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       r.model.scale.set(1, r.progress, 1);
       if (r.progress >= 1) risingModels.splice(i, 1);
     }
+    if (mode === 'orbit') {
+      streamer.update(viewFromCamera(camera, target));
+    } else {
+      walkLook.set(walkPos.x + Math.sin(walkYaw) * 60, walkPos.y, walkPos.z + Math.cos(walkYaw) * 60);
+      streamer.update(viewFromCamera(camera, walkLook));
+    }
     renderer.render(scene, camera);
     updatePlates();
     raf = requestAnimationFrame(tick);
@@ -661,6 +712,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
 
   resize();
   focusPreset('skyline');
+  cameraTouched = false;
   tick();
 
   return {
@@ -676,6 +728,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     installLivePiece,
     dispose() {
       cancelAnimationFrame(raf);
+      streamer.dispose();
       dayEnvRT.dispose();
       duskEnvRT.dispose();
       renderer.dispose();
