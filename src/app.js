@@ -344,6 +344,8 @@ async function init() {
   setupReplay();
   if (!restorePlotFromHash()) selectDefaultPlot();
   await viewer.loadIndex(indexData);
+  liveToggle.checked = true;
+  activity.setLive(true);
 }
 
 init().catch((err) => {
