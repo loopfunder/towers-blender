@@ -10,7 +10,9 @@
     "items": "node tools/desk-check/make-items.mjs",
     "thumbs": "node tools/make-thumbs.mjs",
     "registry": "node tools/registry/build-parts-index.mjs --local",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "formats": "node tools/remix/build-formats.mjs --out dist/formats --usdz --verify",
+    "release": "node tools/remix/build-release.mjs --usdz --verify"
   },
   "engines": {
     "node": ">=22.12.0"

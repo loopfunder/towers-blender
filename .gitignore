@@ -1,1 +1,4 @@
 .gauntlet-out/
+/_site/
+/dist/
+/catalog.json
