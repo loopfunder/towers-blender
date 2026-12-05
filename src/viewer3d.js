@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.mjs';
 import { detectBrowserDevice, renderCaps } from './gpu-budget.js';
 import { createPieceStreamer, viewFromCamera } from './piece-streamer.js';
 import { declutterPlates } from './plate-layout.js';
-import { setTextureClass } from './gltf-loader.js';
+import { createSiteMarkers } from './site-markers.js';
 import { COLUMNS, framePresets, gridBounds, PITCH, PLOT_SIZE, ROWS, plotCenter } from './city-grid.js';
 
 const TIER_COLORS = {
@@ -172,8 +172,6 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   const duskEnvRT = buildCityEnvironment(renderer, 'dusk');
   scene.environment = dayEnvRT.texture;
   scene.environmentIntensity = 0.92;
-  // tower textures are built with the same texture class the renderer made for the sky
-  setTextureClass(dayEnvRT.texture.constructor);
 
   const hemi = new THREE.HemisphereLight(0xa9c8e8, 0x52493f, 0.58);
   scene.add(hemi);
@@ -254,6 +252,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
 
   const builtGroups = new Map();
   const openWireframes = new Map();
+  const markers = createSiteMarkers();
   const plateEls = new Map();
   const plateSizes = new Map();
   const pickTargets = [];
@@ -421,26 +420,12 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       } else {
         const hb = item.height_band ?? { min_m: 18, max_m: 42 };
         const h = (hb.min_m + hb.max_m) * 0.5;
-        const box = new THREE.BoxGeometry(27, h, 27);
-        const edges = new THREE.EdgesGeometry(box);
-        box.dispose();
-        const mat = new THREE.LineBasicMaterial({
+        const { line, hit } = markers.openSlot(item.id, c.x, c.z, 27, h, 27, {
           color: TIER_COLORS[item.tier] ?? 0x2c6e5a,
-          transparent: true,
           opacity: item.id === selectedId ? 0.92 : 0.42,
         });
-        const line = new THREE.LineSegments(edges, mat);
-        line.position.set(c.x, h * 0.5, c.z);
-        scene.add(line);
+        scene.add(line, hit);
         openWireframes.set(item.id, line);
-
-        const hit = new THREE.Mesh(
-          new THREE.BoxGeometry(27, 4, 27),
-          new THREE.MeshBasicMaterial({ visible: false }),
-        );
-        hit.position.set(c.x, 2, c.z);
-        hit.userData = { id: item.id, kind: 'open' };
-        scene.add(hit);
         pickTargets.push(hit);
       }
     }
@@ -577,26 +562,9 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   const craneMat = new THREE.MeshStandardMaterial({ color: 0xe59a1a, roughness: 0.42, metalness: 0.35 });
   const beaconMat = new THREE.MeshStandardMaterial({ color: 0xffb703, emissive: 0xff8800, emissiveIntensity: 1.4, roughness: 0.2 });
 
+  // Cranes share one box geometry, so removing one never leaves GPU memory behind.
   function makeCraneGroup(center, height = 34) {
-    const g = new THREE.Group();
-    g.position.set(center.x, 0, center.z);
-    // Vertical steel lattice mast
-    const mast = new THREE.Mesh(new THREE.BoxGeometry(1.6, height, 1.6), craneMat);
-    mast.position.set(6, height * 0.5, 6);
-    g.add(mast);
-    // Rotating horizontal jib boom + counter-jib
-    const jibPivot = new THREE.Group();
-    jibPivot.position.set(6, height, 6);
-    const jib = new THREE.Mesh(new THREE.BoxGeometry(20, 1.1, 1.1), craneMat);
-    jib.position.set(-4, 0.5, 0);
-    const cable = new THREE.Mesh(new THREE.BoxGeometry(0.25, height * 0.45, 0.25), craneMat);
-    cable.position.set(-11, -height * 0.22, 0);
-    const beacon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), beaconMat);
-    beacon.position.set(0, 2.0, 0);
-    jibPivot.add(jib, cable, beacon);
-    g.add(jibPivot);
-    g.userData = { jibPivot, beacon, height, center };
-    return g;
+    return markers.craneGroup(center, height, craneMat, beaconMat);
   }
 
   function setLiveConstruction(liveMap) {
@@ -729,6 +697,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     dispose() {
       cancelAnimationFrame(raf);
       streamer.dispose();
+      markers.dispose();
       dayEnvRT.dispose();
       duskEnvRT.dispose();
       renderer.dispose();
