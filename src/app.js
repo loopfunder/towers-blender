@@ -327,6 +327,12 @@ liveToggle.addEventListener('change', () => {
   activity.setLive(liveToggle.checked);
   if (!liveToggle.checked) liveStatusEl.textContent = 'Live activity off';
 });
+// A page that is left (or parked in the back/forward cache) stops polling the desk; one that
+// comes back resumes if the visitor still has the live feed on.
+window.addEventListener('pagehide', () => activity.setLive(false));
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && liveToggle.checked) activity.setLive(true);
+});
 
 const presence = createPresenceController({
   onChange(_peers, count) {

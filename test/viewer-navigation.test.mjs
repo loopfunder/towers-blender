@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 import { setImmediate } from 'node:timers/promises';
-import { it } from 'node:test';
+import { afterEach, it } from 'node:test';
 import { makeReplay, replayFrame } from '../src/replay.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('../parts/index.json', import.meta.url), 'utf8'));
@@ -41,6 +41,12 @@ class Element extends EventTarget {
 }
 
 let run = 0;
+const openPages = [];
+// Each test loads a fresh copy of the page; leave it afterwards the way a browser tab would.
+afterEach(() => {
+  for (const leave of openPages.splice(0)) leave();
+});
+const pendingTimers = () => process.getActiveResourcesInfo().filter((kind) => kind === 'Timeout').length;
 
 async function openCity(hash = '') {
   const elements = new Map();
@@ -99,6 +105,8 @@ async function openCity(hash = '') {
   app.search = String(++run);
   await import(app.href);
   await started.promise;
+  const leave = () => window.dispatchEvent(new Event('pagehide'));
+  openPages.push(leave);
 
   return {
     get selected() { return selected; },
@@ -117,6 +125,11 @@ async function openCity(hash = '') {
     },
     back() { move(-1); },
     forward() { move(1); },
+    leave,
+    async restore() {
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+      await setImmediate();
+    },
     async finishLoading() {
       loaded.resolve();
       await setImmediate();
@@ -207,4 +220,17 @@ it('uses the installed work title only for a surviving event with the same maker
   const otherAccount = { ...accepted, handle: '@sol-builder' };
   assert.equal(render(otherAccount).title, slot.title);
   assert.equal(render(otherAccount).handle, otherAccount.handle);
+});
+
+it('stops polling the live feed when the page is left and resumes it when restored', async () => {
+  const before = pendingTimers();
+  const city = await openCity();
+  await city.finishLoading();
+  assert.equal(pendingTimers(), before + 1, 'the live feed schedules its next poll');
+  city.leave();
+  assert.equal(pendingTimers(), before, 'leaving the page cancels the scheduled poll');
+  await city.restore();
+  assert.equal(pendingTimers(), before + 1, 'a page restored from the back/forward cache polls again');
+  city.leave();
+  assert.equal(pendingTimers(), before);
 });
