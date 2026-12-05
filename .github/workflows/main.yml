@@ -17,7 +17,7 @@ jobs:
   build:
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site/parts
-          cp -R index.html src vendor LICENSE LICENSE-ASSETS CONTRIBUTING.md MIGRATION.md docs _site/
+          cp -R index.html src vendor LICENSE LICENSE-ASSETS CONTRIBUTING.md MIGRATION.md docs use.txt _site/
           cp parts/index.json _site/parts/index.json
           for dir in parts/p*; do
             if [ -d "$dir" ]; then
@@ -50,6 +50,41 @@ jobs:
           for extra in shots thumbs release premiere; do
             if [ -d "$extra" ]; then cp -R "$extra" _site/; fi
           done
+
+      - name: Cache Blender for USDZ export
+        if: ${{ !github.event.repository.private }}
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender-4.2.9-linux-x64
+          key: blender-linux-x64-4.2.9-dfbc127a7d28
+
+      - name: Build the GLB, USDZ and remix catalogue
+        if: ${{ !github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          node tools/remix/build-formats.mjs --out _site
+          BLENDER_DIR="/tmp/blender-4.2.9-linux-x64"
+          BLENDER_BIN="$BLENDER_DIR/blender"
+          BLENDER_URL="https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"
+          BLENDER_SHA="dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846"
+          SERVED="gltf,glb"
+          if [ ! -x "$BLENDER_BIN" ]; then
+            if curl -fsSL --retry 2 --max-time 180 "$BLENDER_URL" -o /tmp/blender.tar.xz \
+              && echo "$BLENDER_SHA  /tmp/blender.tar.xz" | sha256sum -c - \
+              && tar -xf /tmp/blender.tar.xz -C /tmp; then
+              rm -f /tmp/blender.tar.xz
+            else
+              rm -rf /tmp/blender.tar.xz "$BLENDER_DIR"
+            fi
+          fi
+          if [ -x "$BLENDER_BIN" ] && node tools/remix/build-formats.mjs --out _site --usdz --blender "$BLENDER_BIN"; then
+            SERVED="gltf,glb,usdz"
+          else
+            echo "::warning::USDZ build skipped; serving gltf,glb only"
+            find _site -name '*.usdz' -delete 2>/dev/null || true
+            SERVED="gltf,glb"
+          fi
+          node tools/remix/build-catalog.mjs --site _site --out _site/catalog.json --served "$SERVED"
 
       - uses: actions/upload-pages-artifact@v3
         if: ${{ !github.event.repository.private }}

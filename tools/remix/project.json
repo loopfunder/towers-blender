@@ -1,0 +1,44 @@
+{
+  "schema": "loopfunder-remix-project-v1",
+  "kind": "gltf-bundle",
+  "slug": "towers-blender",
+  "title": "City of Towers in Blender",
+  "site_base": "https://loopfunder.github.io/towers-blender/",
+  "repo_url": "https://github.com/loopfunder/towers-blender",
+  "catalog": "parts",
+  "id_pattern": "^(?:p(?:00[1-9]|0[1-3][0-9]|040))$",
+  "id_first": "p001",
+  "id_last": "p040",
+  "words": {
+    "item_one": "tower plot",
+    "built_one": "tower",
+    "built_many": "towers",
+    "whole_name": "City of Towers"
+  },
+  "licence": {
+    "assets": "CC0-1.0 or CC-BY-4.0",
+    "allowed": [
+      "CC0-1.0",
+      "CC-BY-4.0"
+    ],
+    "code": "Apache-2.0",
+    "credit": "per piece",
+    "summary": "Each piece is CC0-1.0 or CC-BY-4.0, given in its licence field. CC0-1.0 pieces have no conditions. Every other piece requires credit: keep its credit line and say if you changed it.",
+    "credit_line": "3D towers from City of Towers in Blender (Loopfunder) by their credited makers, CC0-1.0 or CC-BY-4.0 as marked on each piece.",
+    "credits_intro": [
+      "Each piece below is CC0-1.0 or CC-BY-4.0; its licence is shown next to it.",
+      "CC0-1.0 pieces have no conditions. Every other piece REQUIRES credit: keep its line below",
+      "with your work, link the licence, and say if you changed it. A line for the whole set:"
+    ],
+    "files": [
+      "LICENSE",
+      "LICENSE-ASSETS"
+    ]
+  },
+  "grounded": true,
+  "allowed_extensions": [],
+  "used_extensions": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+  ]
+}
