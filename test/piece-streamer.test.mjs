@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.mjs';
 import { detectDevice, estimatePieceTextureBytes, renderCaps } from '../src/gpu-budget.js';
 import { createPieceStreamer } from '../src/piece-streamer.js';
+import { applyModelTextures, mergeModelByMaterial, parseEmbeddedGltf } from '../src/gltf-loader.js';
 
 const MB = 1024 * 1024;
 const PHONE = renderCaps(detectDevice({ userAgent: 'iPhone', maxTouchPoints: 5, devicePixelRatio: 3 }));
@@ -175,4 +176,94 @@ test('desktop keeps a 30-piece world fully textured', async () => {
   assert.equal(streamer.stats().full, 30);
   assert.equal(gpu.textureBytes, 30 * bytesPerPiece);
   assert.ok(gpu.textureBytes <= caps.textureBudgetBytes);
+});
+
+// A real piece: one textured triangle per node, parsed and merged by the shipping loader.
+function realPieceText() {
+  const header = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(header, 0);
+  header.writeUInt32BE(13, 8);
+  header.write('IHDR', 12, 'latin1');
+  header.writeUInt32BE(1024, 16);
+  header.writeUInt32BE(1024, 20);
+  const chunks = [
+    Buffer.from(new Float32Array([0, 0, 0, 4, 0, 0, 0, 6, 0]).buffer),
+    Buffer.from(new Float32Array([0, 0, 1, 0, 0, 1]).buffer),
+    header,
+  ];
+  const bufferViews = [];
+  let off = 0;
+  for (const c of chunks) { bufferViews.push({ buffer: 0, byteOffset: off, byteLength: c.length }); off += c.length; }
+  const bin = Buffer.concat(chunks);
+  return JSON.stringify({
+    asset: { version: '2.0' },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ children: [1, 2] }, { mesh: 0 }, { mesh: 1, translation: [6, 0, 0] }],
+    meshes: [
+      { primitives: [{ attributes: { POSITION: 0, TEXCOORD_0: 1 }, material: 0 }] },
+      { primitives: [{ attributes: { POSITION: 0, TEXCOORD_0: 1 }, material: 1 }] },
+    ],
+    accessors: [
+      { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [0, 0, 0], max: [4, 6, 0] },
+      { bufferView: 1, componentType: 5126, count: 3, type: 'VEC2' },
+    ],
+    bufferViews,
+    buffers: [{ byteLength: bin.length, uri: `data:application/octet-stream;base64,${bin.toString('base64')}` }],
+    images: [{ bufferView: 2, mimeType: 'image/png' }],
+    textures: [{ source: 0 }],
+    materials: [
+      { name: 'Hull', pbrMetallicRoughness: { baseColorTexture: { index: 0 } }, normalTexture: { index: 0 } },
+      { name: 'Coat', pbrMetallicRoughness: { baseColorTexture: { index: 0 } }, extensions: { KHR_materials_clearcoat: { clearcoatFactor: 0.4 } } },
+    ],
+  });
+}
+
+test('geometries, materials and textures return to the baseline after flying around twice', async () => {
+  const text = realPieceText();
+  const live = { geometries: new Set(), materials: new Set(), textures: new Set() };
+  const track = (kind, obj) => {
+    if (!obj || live[kind].has(obj)) return;
+    live[kind].add(obj);
+    obj.addEventListener('dispose', () => live[kind].delete(obj));
+  };
+  const watch = (model) => model.traverse((o) => {
+    if (!o.isMesh) return;
+    track('geometries', o.geometry);
+    track('materials', o.material);
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'clearcoatMap']) track('textures', o.material[k]);
+  });
+  const ops = {
+    async loadModel() {
+      await Promise.resolve();
+      const model = mergeModelByMaterial(parseEmbeddedGltf(text));
+      watch(model);
+      return model;
+    },
+    async applyTextures(model, opts) {
+      const res = await applyModelTextures(model, { ...opts, decode: async (image, target) => ({ width: target.width, height: target.height }) });
+      watch(model);
+      return res;
+    },
+  };
+  const count = 40;
+  const streamer = createPieceStreamer({ caps: PHONE, ops });
+  ring(streamer, count);
+  const sizes = () => ({ geometries: live.geometries.size, materials: live.materials.size, textures: live.textures.size });
+
+  streamer.update(viewAt(0), { force: true });
+  await streamer.settle();
+  const baseline = sizes();
+  assert.ok(baseline.geometries > 0 && baseline.textures > 0);
+  for (let lap = 0; lap < 2; lap++) {
+    for (let step = 1; step <= 24; step++) {
+      streamer.update(viewAt((step / 24) * Math.PI * 2), { force: true });
+      await streamer.settle();
+      const s = streamer.stats();
+      assert.equal(live.geometries.size, (s.full + s.flat) * 2, 'two merged meshes per loaded piece, none left over');
+    }
+  }
+  assert.deepEqual(sizes(), baseline, 'back where it started, holding exactly what it held');
+  streamer.dispose();
+  assert.deepEqual(sizes(), { geometries: 0, materials: 0, textures: 0 }, 'dispose frees everything');
 });

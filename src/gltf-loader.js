@@ -1,15 +1,14 @@
 // Lightweight offline glTF 2.0 (embedded JSON and binary GLB) loader for Three.js.
 // Enforces the exact same single-scene and unnormalized float32 POSITION rules as tools/desk-check/lib/glb-geometry.mjs.
+// Pieces are contributor files: nothing is built until the document has passed src/gltf-policy.js
+// (no outside fetches, every index and accessor in range, no node cycles, fixed size caps).
 // Geometry is built synchronously; embedded PBR textures are attached and released on demand.
 import * as THREE from '../vendor/three.mjs';
 import { fitTextureSize, textureBytes } from './gpu-budget.js';
+import { GLTF_LIMITS, GltfPolicyError, parseAndCheckGltfText, readGlbChunks, validateGltfDocument } from './gltf-policy.js';
 
-const GLB_MAGIC = 0x46546c67;
-const CHUNK_JSON = 0x4e4f534a;
-const CHUNK_BIN = 0x004e4942;
-// This vendored three.js build exports no texture class; the viewer hands over the
-// renderer's own (see setTextureClass) before any texture is attached.
-let TextureClass = null;
+// Class used for piece textures. A viewer may swap in another one (see setTextureClass).
+let TextureClass = THREE.CanvasTexture;
 export function setTextureClass(cls) {
   if (typeof cls === 'function') TextureClass = cls;
 }
@@ -132,24 +131,38 @@ function collectImages(doc, buffers) {
   });
 }
 
-// Which textures a glTF material asks for. Only the first UV set is supported.
+// UV sets carried into the geometry: TEXCOORD_0 as "uv", TEXCOORD_1 as "uv1" (three.js channel 1).
+const UV_SETS = 2;
+const finiteVec2 = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
+
+// Which textures a glTF material asks for. A texture on a UV set beyond the ones loaded is left off.
+// KHR_texture_transform (offset, rotation, scale, texCoord override) is honoured.
 function materialTextureSlots(doc, m) {
   const pbr = m.pbrMetallicRoughness ?? {};
+  const coat = m.extensions?.KHR_materials_clearcoat ?? null;
   const slots = [];
   const add = (info, slot, srgb, extra = {}) => {
     if (!info || !Number.isInteger(info.index)) return;
     const texDef = doc.textures?.[info.index];
     if (!texDef || !Number.isInteger(texDef.source)) return;
     const transform = info.extensions?.KHR_texture_transform ?? null;
-    if ((transform?.texCoord ?? info.texCoord ?? 0) !== 0) return;
+    const channel = Number.isInteger(transform?.texCoord) ? transform.texCoord : (info.texCoord ?? 0);
+    if (!Number.isInteger(channel) || channel < 0 || channel >= UV_SETS) return;
     const sampler = Number.isInteger(texDef.sampler) ? (doc.samplers?.[texDef.sampler] ?? null) : null;
     slots.push({
       slot,
       image: texDef.source,
       srgb,
+      channel,
       wrapS: sampler?.wrapS ?? 10497,
       wrapT: sampler?.wrapT ?? 10497,
-      transform: transform ? { offset: transform.offset ?? null, rotation: transform.rotation ?? 0, scale: transform.scale ?? null } : null,
+      transform: transform
+        ? {
+          offset: finiteVec2(transform.offset) ? transform.offset : null,
+          rotation: Number.isFinite(transform.rotation) ? transform.rotation : 0,
+          scale: finiteVec2(transform.scale) ? transform.scale : null,
+        }
+        : null,
       ...extra,
     });
   };
@@ -158,8 +171,16 @@ function materialTextureSlots(doc, m) {
   add(m.normalTexture, 'normalMap', false, { scale: m.normalTexture?.scale ?? 1 });
   add(m.occlusionTexture, 'aoMap', false, { strength: m.occlusionTexture?.strength ?? 1 });
   add(m.emissiveTexture, 'emissiveMap', true);
+  if (coat) {
+    add(coat.clearcoatTexture, 'clearcoatMap', false);
+    add(coat.clearcoatRoughnessTexture, 'clearcoatRoughnessMap', false);
+    add(coat.clearcoatNormalTexture, 'clearcoatNormalMap', false, { scale: coat.clearcoatNormalTexture?.scale ?? 1 });
+  }
   return slots;
 }
+
+const textureKey = (slot) => `${slot.image}|${slot.srgb ? 's' : 'l'}|${slot.channel}|${slot.wrapS}|${slot.wrapT}|${slot.transform ? JSON.stringify(slot.transform) : ''}`;
+const clamp01 = (v, fallback) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback);
 
 function buildGroupFromDoc(doc, buffers) {
   if (!Array.isArray(doc.scenes) || doc.scenes.length !== 1) {
@@ -177,16 +198,25 @@ function buildGroupFromDoc(doc, buffers) {
     const emissive = m.emissiveFactor ?? [0, 0, 0];
     const emissiveStrength = m.extensions?.KHR_materials_emissive_strength?.emissiveStrength ?? 1;
     const isBlend = m.alphaMode === 'BLEND' || (c[3] !== undefined && c[3] < 0.99);
-    const mat = new THREE.MeshStandardMaterial({
+    const params = {
       color: new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace),
       metalness: pbr.metallicFactor ?? 0.1,
       roughness: pbr.roughnessFactor ?? 0.65,
       emissive: new THREE.Color().setRGB(emissive[0], emissive[1], emissive[2], THREE.LinearSRGBColorSpace),
-      emissiveIntensity: emissiveStrength,
+      emissiveIntensity: Number.isFinite(emissiveStrength) && emissiveStrength >= 0 ? emissiveStrength : 1,
       transparent: isBlend,
       opacity: c[3] ?? 1,
       side: m.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
-    });
+    };
+    // Only coated materials pay for the physical shader; everything else stays standard.
+    const coat = m.extensions?.KHR_materials_clearcoat;
+    const mat = coat
+      ? new THREE.MeshPhysicalMaterial({
+        ...params,
+        clearcoat: clamp01(coat.clearcoatFactor, 0),
+        clearcoatRoughness: clamp01(coat.clearcoatRoughnessFactor, 0),
+      })
+      : new THREE.MeshStandardMaterial(params);
     mat.name = m.name || '';
     const slots = materialTextureSlots(doc, m).filter((s) => images[s.image]);
     if (slots.length > 0) {
@@ -217,10 +247,12 @@ function buildGroupFromDoc(doc, buffers) {
         const norm = readAccessorArray(doc, buffers, prim.attributes.NORMAL);
         geo.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
       }
-      if (prim.attributes.TEXCOORD_0 !== undefined) {
-        const uv = readAccessorArray(doc, buffers, prim.attributes.TEXCOORD_0);
-        const uvNormalized = doc.accessors[prim.attributes.TEXCOORD_0]?.normalized === true;
-        geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2, uvNormalized));
+      for (let set = 0; set < UV_SETS; set++) {
+        const acc = prim.attributes[`TEXCOORD_${set}`];
+        if (acc === undefined) continue;
+        const uv = readAccessorArray(doc, buffers, acc);
+        const uvNormalized = doc.accessors[acc]?.normalized === true;
+        geo.setAttribute(set === 0 ? 'uv' : `uv${set}`, new THREE.BufferAttribute(uv, 2, uvNormalized));
       }
       if (prim.indices !== undefined) {
         const idx = readAccessorArray(doc, buffers, prim.indices);
@@ -357,6 +389,11 @@ function applyFlat(mat) {
   mat.normalMap = null;
   mat.aoMap = null;
   mat.emissiveMap = null;
+  if (mat.isMeshPhysicalMaterial) {
+    mat.clearcoatMap = null;
+    mat.clearcoatRoughnessMap = null;
+    mat.clearcoatNormalMap = null;
+  }
   mat.alphaTest = 0;
   mat.metalness = info.flat.metalness;
   mat.roughness = info.flat.roughness;
@@ -385,7 +422,7 @@ function applyFlat(mat) {
 export async function applyModelTextures(root, { maxDim = 1024, anisotropy = 1, decode = decodeImageInBrowser } = {}) {
   const state = root?.userData?.gltfTextures;
   if (!state || state.materials.length === 0) return { textures: 0, bytes: 0 };
-  if (!TextureClass) throw new Error('no texture class available');
+  if (typeof TextureClass !== 'function') throw new Error('no texture class available');
   if (state.live.size > 0) releaseModelTextures(root);
   const generation = ++state.generation;
   const created = new Map();
@@ -399,7 +436,7 @@ export async function applyModelTextures(root, { maxDim = 1024, anisotropy = 1, 
 
   for (const mat of state.materials) {
     for (const slot of mat.userData.gltf.slots) {
-      const key = `${slot.image}|${slot.srgb ? 's' : 'l'}|${slot.wrapS}|${slot.wrapT}|${slot.transform ? JSON.stringify(slot.transform) : ''}`;
+      const key = textureKey(slot);
       if (created.has(key)) continue;
       const image = state.images[slot.image];
       const sizeKnown = image.width > 0 && image.height > 0;
@@ -428,6 +465,7 @@ export async function applyModelTextures(root, { maxDim = 1024, anisotropy = 1, 
       tex.wrapS = slot.wrapS === 33071 ? WRAP_CLAMP : WRAP_REPEAT;
       tex.wrapT = slot.wrapT === 33071 ? WRAP_CLAMP : WRAP_REPEAT;
       tex.anisotropy = Math.max(1, anisotropy);
+      tex.channel = slot.channel;
       if (slot.transform) {
         if (slot.transform.offset) tex.offset.fromArray(slot.transform.offset);
         if (slot.transform.scale) tex.repeat.fromArray(slot.transform.scale);
@@ -447,8 +485,7 @@ export async function applyModelTextures(root, { maxDim = 1024, anisotropy = 1, 
   for (const mat of state.materials) {
     const info = mat.userData.gltf;
     for (const slot of info.slots) {
-      const key = `${slot.image}|${slot.srgb ? 's' : 'l'}|${slot.wrapS}|${slot.wrapT}|${slot.transform ? JSON.stringify(slot.transform) : ''}`;
-      const tex = created.get(key);
+      const tex = created.get(textureKey(slot));
       if (!tex) continue;
       if (slot.slot === 'map') {
         mat.map = tex;
@@ -470,6 +507,15 @@ export async function applyModelTextures(root, { maxDim = 1024, anisotropy = 1, 
         mat.aoMapIntensity = slot.strength;
       } else if (slot.slot === 'emissiveMap') {
         mat.emissiveMap = tex;
+      } else if (!mat.isMeshPhysicalMaterial) {
+        continue;
+      } else if (slot.slot === 'clearcoatMap') {
+        mat.clearcoatMap = tex;
+      } else if (slot.slot === 'clearcoatRoughnessMap') {
+        mat.clearcoatRoughnessMap = tex;
+      } else if (slot.slot === 'clearcoatNormalMap') {
+        mat.clearcoatNormalMap = tex;
+        mat.clearcoatNormalScale.set(slot.scale, -slot.scale);
       }
     }
     mat.needsUpdate = true;
@@ -536,8 +582,9 @@ export function mergeModelByMaterial(root) {
     const norm = geo?.getAttribute('normal');
     if (!pos || !norm) return;
     const uv = geo.getAttribute('uv');
-    const key = `${obj.material.uuid}|${uv ? 'uv' : 'nouv'}`;
-    if (!buckets.has(key)) buckets.set(key, { material: obj.material, hasUv: Boolean(uv), parts: [], verts: 0, indices: 0 });
+    const uv1 = geo.getAttribute('uv1');
+    const key = `${obj.material.uuid}|${uv ? 'uv' : 'nouv'}|${uv1 ? 'uv1' : 'nouv1'}`;
+    if (!buckets.has(key)) buckets.set(key, { material: obj.material, hasUv: Boolean(uv), hasUv1: Boolean(uv1), parts: [], verts: 0, indices: 0 });
     const b = buckets.get(key);
     b.parts.push(obj);
     b.verts += pos.count;
@@ -553,6 +600,7 @@ export function mergeModelByMaterial(root) {
     const position = new Float32Array(b.verts * 3);
     const normal = new Float32Array(b.verts * 3);
     const uvOut = b.hasUv ? new Float32Array(b.verts * 2) : null;
+    const uv1Out = b.hasUv1 ? new Float32Array(b.verts * 2) : null;
     const index = b.verts > 65535 ? new Uint32Array(b.indices) : new Uint16Array(b.indices);
     let vOff = 0;
     let iOff = 0;
@@ -561,6 +609,7 @@ export function mergeModelByMaterial(root) {
       const pos = geo.getAttribute('position');
       const norm = geo.getAttribute('normal');
       const uv = geo.getAttribute('uv');
+      const uv1 = geo.getAttribute('uv1');
       m.multiplyMatrices(inv, obj.matrixWorld);
       const e = m.elements;
       const flipped = m.determinant() < 0;
@@ -595,6 +644,10 @@ export function mergeModelByMaterial(root) {
           uvOut[(vOff + i) * 2] = uv.getX(i);
           uvOut[(vOff + i) * 2 + 1] = uv.getY(i);
         }
+        if (uv1Out) {
+          uv1Out[(vOff + i) * 2] = uv1.getX(i);
+          uv1Out[(vOff + i) * 2 + 1] = uv1.getY(i);
+        }
       }
       const count = geo.index ? geo.index.count : pos.count;
       for (let i = 0; i < count; i += 3) {
@@ -612,6 +665,7 @@ export function mergeModelByMaterial(root) {
     geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
     if (uvOut) geo.setAttribute('uv', new THREE.BufferAttribute(uvOut, 2));
+    if (uv1Out) geo.setAttribute('uv1', new THREE.BufferAttribute(uv1Out, 2));
     geo.setIndex(new THREE.BufferAttribute(index, 1));
     const mesh = new THREE.Mesh(geo, b.material);
     mesh.name = b.material.name || 'merged';
@@ -633,28 +687,35 @@ export function mergeModelByMaterial(root) {
   return root;
 }
 
+// Text (or an already parsed object) of an embedded .gltf. Throws GltfPolicyError when the
+// document breaks the untrusted-input policy; nothing is built in that case.
 export function parseEmbeddedGltf(jsonText) {
-  const doc = typeof jsonText === 'string' ? JSON.parse(jsonText) : jsonText;
+  let doc;
+  if (typeof jsonText === 'string') {
+    doc = parseAndCheckGltfText(jsonText).doc;
+  } else {
+    doc = jsonText;
+    const verdict = validateGltfDocument(doc);
+    if (!verdict.ok) throw new GltfPolicyError(`glTF refused: ${verdict.errors.join('; ')}`);
+  }
   const buffers = (doc.buffers ?? []).map((b, i) => {
     const m = typeof b.uri === 'string' && b.uri.match(DATA_URI_RE);
-    if (!m) throw new Error(`buffer ${i} must use an embedded base64 data URI`);
+    if (!m) throw new GltfPolicyError(`buffer ${i} must use an embedded base64 data URI`);
     return decodeBase64ToUint8(m[1]);
   });
   return buildGroupFromDoc(doc, buffers);
 }
 
 export function parseGlb(arrayBuffer) {
-  const bytes = new Uint8Array(arrayBuffer);
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (view.getUint32(0, true) !== GLB_MAGIC) throw new Error('Invalid GLB header');
-  const jsonLen = view.getUint32(12, true);
-  if (view.getUint32(16, true) !== CHUNK_JSON) throw new Error('Missing GLB JSON chunk');
-  const doc = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + jsonLen)));
-  const binOff = 20 + jsonLen;
-  const binLen = view.getUint32(binOff, true);
-  if (view.getUint32(binOff + 4, true) !== CHUNK_BIN) throw new Error('Missing GLB BIN chunk');
-  const bin = bytes.subarray(binOff + 8, binOff + 8 + binLen);
-  return buildGroupFromDoc(doc, [bin]);
+  const { jsonText, bin } = readGlbChunks(arrayBuffer, GLTF_LIMITS);
+  const { doc } = parseAndCheckGltfText(jsonText, { glbBin: bin });
+  const buffers = (doc.buffers ?? []).map((b, i) => {
+    if (i === 0 && b.uri === undefined && bin) return bin;
+    const m = typeof b.uri === 'string' && b.uri.match(DATA_URI_RE);
+    if (!m) throw new GltfPolicyError(`buffer ${i} must be the GLB binary chunk or an embedded base64 data URI`);
+    return decodeBase64ToUint8(m[1]);
+  });
+  return buildGroupFromDoc(doc, buffers);
 }
 
 // Fetch and parse a piece. merge: true collapses it to one mesh per material (see above).
