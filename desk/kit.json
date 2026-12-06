@@ -6,7 +6,17 @@
   "stage": "tower-part",
   "registry": "build-parts-index.mjs",
   "slotKind": "bundle",
+  "bundleFiles": [
+    "build.py",
+    "part.gltf",
+    "part.json"
+  ],
   "probeFile": "part.json",
+  "allowedExtensions": [
+    "KHR_texture_transform",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_clearcoat"
+  ],
   "seedIds": [
     "p001",
     "p002",

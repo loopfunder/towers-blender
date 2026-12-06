@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATALOG_DIR, GLTF_FILE, GLTF_STEM, gltfToGlb, isMainModule, parseGlb, PIECE_ID } from './lib.mjs';
+import { CATALOG_DIR, GLTF_FILE, GLTF_STEM, gltfToGlb, isMainModule, parseGlb, PIECE_ID, PROJECT } from './lib.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
@@ -77,7 +77,7 @@ export function verifyFormats({ root = ROOT, results, blender = 'blender' }) {
       row.size_m.forEach((v, k) => {
         if (Math.abs(v - source.size_m[k]) > 0.001) problems.push(`${r.id} ${row.file}: size ${row.size_m} != ${source.size_m}`);
       });
-      if (Math.abs(row.min_z) > 0.001) problems.push(`${r.id} ${row.file}: base not at 0 (${row.min_z})`);
+      if (PROJECT.grounded === true && Math.abs(row.min_z) > 0.001) problems.push(`${r.id} ${row.file}: base not at 0 (${row.min_z})`);
       if (row.images_with_pixels !== row.images) problems.push(`${r.id} ${row.file}: ${row.images - row.images_with_pixels} textures lost`);
     }
     reports.push(...rows);

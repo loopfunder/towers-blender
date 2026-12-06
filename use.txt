@@ -67,7 +67,7 @@ Everything sits inside one top folder, towers-blender-<commit>/ (the first 12 ch
 commit), so unzipping never spills files. The zip's catalog.json names that folder in
 "release_root", for example "towers-blender-1a2b3c4d5e6f/". A file's place in the zip is
 release_root + path, for example towers-blender-1a2b3c4d5e6f/parts/p001/part.glb.
-Each piece folder also holds part.json: the maker's title, note, licence and tool, as submitted.
+Each piece folder also holds part.json: the maker's title, note, licence and tool, as submitted and companion source files (build.py).
 
 Use the catalog.json from inside the zip with the zip's files. A usdz sha256 is valid only
 for the release it came with: USDZ files are rebuilt for each release and their bytes change
@@ -80,14 +80,16 @@ FORMAT NOTES
 - glTF 2.0. Units are metres and scale 1 is real size. Y up; glTF's usual -Z forward.
 - Each piece stands on the ground: its base rests on Y = 0 and it is centred on X = 0, Z = 0.
   To place it, set the root's position; no offset is needed.
-- Textures are embedded: base64 data URIs in the .gltf, the binary chunk in the .glb.
-  There are no external files to fetch.
-- Materials are glTF metallic-roughness PBR.
+- Textures are embedded or encoded cleanly inside the file (PNG, WebP, or Basis/KTX2 when KHR_texture_basisu is used).
+  Optional Draco mesh compression (KHR_draco_mesh_compression) is also supported where declared in extensionsUsed.
+- Materials are glTF metallic-roughness PBR (plus declared extensions such as sheen, transmission, or volume when used).
+- Animated, rigged, lit, or camera-enabled pieces expose counts in piece.features (animations_count, skins_count, cameras_count, lights_count).
 - Extensions used by built pieces in this collection: KHR_materials_clearcoat, KHR_materials_emissive_strength.
-  Each file lists the ones it uses in extensionsUsed and catalog.json records extensions_used; a loader without one may show the piece with less detail.
+- Extensions the project's check allows: KHR_materials_clearcoat, KHR_materials_emissive_strength, KHR_texture_transform. A file lists the
+  ones it uses in extensionsUsed; a loader without one may show the piece with less detail.
 - The .glb of a piece is smaller than its .gltf: the base64 text is gone.
 - The .usdz, where built, is Y up, metres (metersPerUnit = 1), UsdPreviewSurface materials,
-  textures packed inside.
+  textures packed inside (including animations/armatures when present).
 
 LOAD IN THREE.JS
 GLTFLoader reads .glb and .gltf.
@@ -115,7 +117,7 @@ So on Apple platforms use a .usdz:
 - Check formats.usdz.served in catalog.json: when true, download piece.files.usdz.url directly
   per piece and verify its SHA-256 against piece.files.usdz.sha256.
 - When formats.usdz.served is false, take parts/<id>/part.usdz from the release zip.
-- Or convert a .glb yourself with Blender 4.2 or newer and this repository:
+- Or convert a .glb yourself with Blender 5.3 or newer and this repository:
       blender -b --factory-startup --python tools/remix/export_usdz.py -- part.glb part.usdz
   Apple's Reality Converter app on a Mac also converts glTF to USDZ.
 - Or ship a third-party glTF loader for Swift (GLTFKit2 is one) and keep the .glb.

@@ -110,7 +110,55 @@ describe('Deterministic rejection rules for tower-part.mjs', () => {
       spec,
     });
     assert.equal(res.accepted, false);
-    assert.match(res.reason, /maximum allowed is 2|disallowed bundle file/i);
+    assert.match(res.reason, /maximum allowed is 3|disallowed bundle file/i);
+  });
+
+  it('accepts a 3-file bundle with valid build.py and rejects 4 files, disallowed names, or invalid build.py', () => {
+    const { spec, files } = loadSeedBundle('p013');
+    const validBuildPy = 'import bpy\n\ndef build():\n    pass\n';
+    const rOk = verifyPartBundle({
+      itemId: 'p013',
+      files: [...files, { rel: 'build.py', bytes: Buffer.byteLength(validBuildPy, 'utf8'), text: validBuildPy }],
+      spec,
+    });
+    assert.equal(rOk.accepted, true, `expected 3-file bundle acceptance, got: ${rOk.reason}`);
+    assert.equal(rOk.stats.file_count, 3);
+
+    const rFour = verifyPartBundle({
+      itemId: 'p013',
+      files: [
+        ...files,
+        { rel: 'build.py', bytes: Buffer.byteLength(validBuildPy, 'utf8'), text: validBuildPy },
+        { rel: 'extra.txt', bytes: 5, text: 'hello' },
+      ],
+      spec,
+    });
+    assert.equal(rFour.accepted, false);
+    assert.match(rFour.reason, /maximum allowed is 3/i);
+
+    const rEmpty = verifyPartBundle({
+      itemId: 'p013',
+      files: [...files, { rel: 'build.py', bytes: 0, text: '' }],
+      spec,
+    });
+    assert.equal(rEmpty.accepted, false);
+    assert.match(rEmpty.reason, /build\.py is empty/i);
+
+    const rTooBig = verifyPartBundle({
+      itemId: 'p013',
+      files: [...files, { rel: 'build.py', bytes: 65537, text: `${validBuildPy}# ${'x'.repeat(65536)}` }],
+      spec,
+    });
+    assert.equal(rTooBig.accepted, false);
+    assert.match(rTooBig.reason, /maximum allowed is 65536/i);
+
+    const rBidi = verifyPartBundle({
+      itemId: 'p013',
+      files: [...files, { rel: 'build.py', bytes: 32, text: 'def build():\n    # \u202ebad\n    pass\n' }],
+      spec,
+    });
+    assert.equal(rBidi.accepted, false);
+    assert.match(rBidi.reason, /disallowed/i);
   });
 
   it('rejects external URIs anywhere including extras', () => {
