@@ -344,7 +344,7 @@ presenceToggle.addEventListener('change', () => presence.enable(presenceToggle.c
 async function init() {
   const res = await fetch('./parts/index.json');
   indexData = await res.json();
-  statsEl.textContent = `${indexData.counts.built} built · ${indexData.counts.open} open in wave 1 · ${indexData.counts.city_plots_total} total city plots`;
+  statsEl.textContent = `${indexData.counts.built} built · ${indexData.counts.open} open of the first ${indexData.counts.total} plots · ${indexData.counts.city_plots_total} total city plots`;
   renderList();
   renderCredits();
   setupReplay();

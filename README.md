@@ -4,7 +4,7 @@ The Blender architectural successor to **City of Towers**: the same 12 × 10 gri
 
 The original box-edition City of Towers stays live and permanently credited as its own project; see [MIGRATION.md](./MIGRATION.md) for coexistence and shared contributor credit.
 
-## Opening wave
+## First set of tickets
 
 - **40 tickets** (`desk/items/p001.json` through `p040.json`): 16 starter (`18–42 m`, light effort), 16 standard (`34–68 m`, standard effort), and 8 showcase (`55–100 m`, heavy effort).
 - **Six Blender seed towers** (`parts/p001`, `p002`, `p003`, `p013`, `p014`, `p015`) arranged as a 3 × 2 opening district: The Beacon Spire, The Meridian Clock Tower, The Glass Conservatory, The Harbor Lighthouse, The Observatory Dome, and The Spiral Belfry.
