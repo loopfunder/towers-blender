@@ -37,9 +37,16 @@
   },
   "grounded": true,
   "real_scale": true,
-  "allowed_extensions": [],
+  "allowed_extensions": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "KHR_texture_transform"
+  ],
   "used_extensions": [
     "KHR_materials_clearcoat",
     "KHR_materials_emissive_strength"
+  ],
+  "companion_files": [
+    "build.py"
   ]
 }

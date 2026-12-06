@@ -25,7 +25,20 @@ def load(path):
 
 def report(path):
     load(path)
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    bone_shapes = {
+        pb.custom_shape
+        for o in bpy.context.scene.objects
+        if o.type == "ARMATURE" and o.pose
+        for pb in o.pose.bones
+        if pb.custom_shape is not None
+    }
+    meshes = [
+        o for o in bpy.context.scene.objects
+        if o.type == "MESH"
+        and o not in bone_shapes
+        and not o.hide_render
+        and not any(c.name == "glTF_not_exported" or c.hide_render for c in o.users_collection)
+    ]
     lo = Vector((float("inf"),) * 3)
     hi = Vector((float("-inf"),) * 3)
     tris = 0
@@ -48,6 +61,10 @@ def report(path):
         "materials": len(used),
         "images": len(images),
         "images_with_pixels": len(decoded),
+        "animations": len(bpy.data.actions),
+        "armatures": sum(1 for o in bpy.context.scene.objects if o.type == "ARMATURE"),
+        "cameras": sum(1 for o in bpy.context.scene.objects if o.type == "CAMERA"),
+        "lights": sum(1 for o in bpy.context.scene.objects if o.type == "LIGHT"),
         "size_m": [round(v, 4) for v in (hi - lo)] if meshes else None,
         "min_z": round(lo.z, 4) if meshes else None,
     }

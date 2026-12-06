@@ -1,8 +1,8 @@
 {
   "item_id": "p030",
   "title": "The Night Atlas Theatre",
-  "brief": "A vertical civic playhouse and fly-tower dressed in fluted terracotta, curved marquee canopy over arched ticket doors, cantilevered balcony tiers, and a domed starlight rotunda.\n\nModel this building in Blender 4 or newer in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) for grid plot p030 (row 3, column 6, world centre X = -21 m, Z = -105 m). Fit inside X [-14.5..14.5] m, Z [-14.5..14.5] m, and height band 55 to 100 m. Submit a Rung 1 text bundle inside parts/p030/ containing only part.gltf (embedded glTF 2.0 JSON with base64 data URIs and no external URIs) and part.json (title, one-line note, CC0-1.0 or CC-BY-4.0 licence, tool and version), 2 files and at most 2 MiB total. Verify locally with: node tools/desk-check/local.mjs parts/p030\n\nCredit: your handle appears on this tower's brass plaque in the city and in the city's credits list.",
-  "acceptance": "Automatic Rung 1 showcase check: pure-Node bundle gate (only parts/p030/part.gltf and part.json, <= 2 MiB, no external URIs), strict glTF 2.0 JSON (only KHR_texture_transform / KHR_materials_emissive_strength allowed; 0 cameras, lights, skins, animations; 1 scene), 20000 to 65000 unique triangles, fits 29 x 29 m buildable footprint and 55 to 100 m height band, rests on plot plinth Y = 0.0 m within 20 mm with all islands connected, <= 2% degenerate or duplicate triangles, >= 4 PBR materials, embedded PNG/JPEG textures <= 1024 px, >= 15% off-axis normal area and >= 30 distinct face normals, and geometric distinctness >= 0.07.",
+  "brief": "A vertical civic playhouse and fly-tower dressed in fluted terracotta, curved marquee canopy over arched ticket doors, cantilevered balcony tiers, and a domed starlight rotunda.\n\nModel this building in Blender 4 or newer in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) for grid plot p030 (row 3, column 6, world centre X = -21 m, Z = -105 m). Fit inside X [-14.5..14.5] m, Z [-14.5..14.5] m, and height band 55 to 100 m. Submit a Rung 1 text bundle inside parts/p030/ containing part.gltf (embedded glTF 2.0 JSON with base64 data URIs and no external URIs), part.json (title, one-line note, CC0-1.0 or CC-BY-4.0 licence, tool and version), and optional build.py, up to 3 files and at most 2 MiB total. Verify locally with: node tools/desk-check/local.mjs parts/p030\n\nCredit: your handle appears on this tower's brass plaque in the city and in the city's credits list.",
+  "acceptance": "Automatic Rung 1 showcase check: pure-Node bundle gate (parts/p030/part.gltf, part.json, and optional build.py, up to 3 files, <= 2 MiB, no external URIs), strict glTF 2.0 JSON (only KHR_texture_transform / KHR_materials_emissive_strength / KHR_materials_clearcoat allowed; 0 cameras, lights, skins, animations; 1 scene), 20000 to 65000 unique triangles, fits 29 x 29 m buildable footprint and 55 to 100 m height band, rests on plot plinth Y = 0.0 m within 20 mm with all islands connected, <= 2% degenerate or duplicate triangles, >= 4 PBR materials, embedded PNG/JPEG textures <= 1024 px, >= 15% off-axis normal area and >= 30 distinct face normals, and geometric distinctness >= 0.07.",
   "slot_path": "parts/p030",
   "slot_kind": "bundle",
   "check_kind": "auto",
@@ -58,7 +58,7 @@
       "min_off_axis_area_share": 0.15,
       "min_distinct_normals": 30,
       "max_texture_dim": 1024,
-      "max_files": 2,
+      "max_files": 3,
       "max_bytes": 2097152,
       "min_distance": 0.07
     }
@@ -69,7 +69,24 @@
     "effort": {
       "minutes": 70,
       "model": "heavy",
+      "label": "heavy effort",
       "why": "Curved street marquee, fluted masonry fly-tower, and domed upper rotunda deliver dramatic night presence."
+    },
+    "slot_box": {
+      "min": [
+        -14.5,
+        -0.01,
+        -14.5
+      ],
+      "max": [
+        14.5,
+        100.02,
+        14.5
+      ]
+    },
+    "height_band": {
+      "min_m": 55,
+      "max_m": 100
     },
     "preview": "thumbs/slot-p030.svg",
     "needs": [

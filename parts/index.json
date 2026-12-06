@@ -152,7 +152,24 @@
         "effort": {
           "minutes": 70,
           "model": "heavy",
+          "label": "heavy effort",
           "why": "Combines setback massing, arrayed metal fins, recessed glazing, and a turned crown lantern."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            100.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 55,
+          "max_m": 100
         },
         "preview": "shots/parts/p001.jpg",
         "needs": [
@@ -209,7 +226,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Balances an arched base arcade, four recessed dial rings, and a ribbed copper roof."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "shots/parts/p002.jpg",
         "needs": [
@@ -266,7 +300,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Swept structural curves and concentric terrace rings keep the glass atrium light and legible."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "shots/parts/p003.jpg",
         "needs": [
@@ -323,7 +374,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "A compact stepped base and symmetrical turned gallery make a focused first Blender tower."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p004.svg",
         "needs": [
@@ -343,8 +411,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "8d0909125a5b161d10dfbe580db809a1a413eae275c93e336d475c32737c652b",
-        "total_bytes": 1465850
+        "bundle_sha256": "4dfd880b8f2019e7c9a1ccec4259c6cdbff126b5fb500fe16708a318a4fd229c",
+        "total_bytes": 1489627
       },
       "geometry": {
         "triangles": 11760,
@@ -358,8 +426,8 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.2262,
         "distinct_normals": 752,
-        "total_bytes": 1465850,
-        "file_count": 2,
+        "total_bytes": 1489627,
+        "file_count": 3,
         "bounds": {
           "min": [
             -12.15000057220459,
@@ -422,7 +490,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Repeating stepped loggias with curved pergola beams reward clean Array and Bevel setups."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p005.svg",
         "needs": [
@@ -442,8 +527,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "6df415eb2653808054a83566f5246baea9c5d37954aacf7596d4b4fa1ef21207",
-        "total_bytes": 1503005
+        "bundle_sha256": "331126d4ea225da0b87db6f56e9bec690c430e27a1521c1c24d9882f10ff248b",
+        "total_bytes": 1524545
       },
       "geometry": {
         "triangles": 20876,
@@ -457,8 +542,8 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.1842,
         "distinct_normals": 1170,
-        "total_bytes": 1503005,
-        "file_count": 2,
+        "total_bytes": 1524545,
+        "file_count": 3,
         "bounds": {
           "min": [
             -14.050000190734863,
@@ -521,7 +606,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Circular radial arrays around a turned cylinder produce rich curvature with modest effort."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p006.svg",
         "needs": [
@@ -541,8 +643,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "08eea58c34c928a4c9636eda1178da8458583cbb30eaebe1d9aa8bca93633d2d",
-        "total_bytes": 1322777
+        "bundle_sha256": "e0956fcf7edcf4bccf0252511b68f6f794d10cd615a42838ea74a43a65ed78b5",
+        "total_bytes": 1341234
       },
       "geometry": {
         "triangles": 11848,
@@ -556,8 +658,8 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.5708,
         "distinct_normals": 956,
-        "total_bytes": 1322777,
-        "file_count": 2,
+        "total_bytes": 1341234,
+        "file_count": 3,
         "bounds": {
           "min": [
             -12.200000762939453,
@@ -620,7 +722,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Lathe-turned fountain bowls paired with four symmetric corner arches keep geometry clean."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p007.svg",
         "needs": [
@@ -640,8 +759,8 @@
         "licence": "CC0-1.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "097b13fb80ca9150be839c12a8a35d74b2bccd62a9e98ce02d8182a98369bf7b",
-        "total_bytes": 1211649
+        "bundle_sha256": "552bebd5e6d3346771915f48b87f164faa74e60cd41a013546c9441d199c85e3",
+        "total_bytes": 1225274
       },
       "geometry": {
         "triangles": 11648,
@@ -655,8 +774,8 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.1709,
         "distinct_normals": 1022,
-        "total_bytes": 1211649,
-        "file_count": 2,
+        "total_bytes": 1225274,
+        "file_count": 3,
         "bounds": {
           "min": [
             -10,
@@ -719,7 +838,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Requires aligning the tapered octagonal hull, curved sail blades, and domed watch cupola."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p008.svg",
         "needs": [
@@ -739,8 +875,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "bcf3863d096145b9630cf8da5e2fc566ee9ea77612eec661eb2ed06456fe4fec",
-        "total_bytes": 1544509
+        "bundle_sha256": "8ed7e89803399029e4881363a8b7104757e4d043a0f62ba1ba219964a09acee1",
+        "total_bytes": 1563740
       },
       "geometry": {
         "triangles": 14340,
@@ -754,8 +890,8 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.6184,
         "distinct_normals": 1447,
-        "total_bytes": 1544509,
-        "file_count": 2,
+        "total_bytes": 1563740,
+        "file_count": 3,
         "bounds": {
           "min": [
             -9.839317321777344,
@@ -818,7 +954,24 @@
         "effort": {
           "minutes": 70,
           "model": "heavy",
+          "label": "heavy effort",
           "why": "Layered acoustic shells, sweeping foyer glazing, and a tall sculpted crown call for careful detailing."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            100.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 55,
+          "max_m": 100
         },
         "preview": "thumbs/slot-p009.svg",
         "needs": [
@@ -838,8 +991,8 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "5ec1691ca0c48cd437cd1c6f7e6cbb427ca2eef0ddaf34e85817d7140cd5ba32",
-        "total_bytes": 1555559
+        "bundle_sha256": "e47d4e81a2a081d53cea6b46ae2611bc5012d0f4fd2382648fb23f140a64bd2d",
+        "total_bytes": 1576340
       },
       "geometry": {
         "triangles": 28496,
@@ -853,8 +1006,8 @@
         "degenerate_ratio": 0,
         "off_axis_area_share": 0.4597,
         "distinct_normals": 1099,
-        "total_bytes": 1555559,
-        "file_count": 2,
+        "total_bytes": 1576340,
+        "file_count": 3,
         "bounds": {
           "min": [
             -14.149999618530273,
@@ -917,7 +1070,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Lathe-turned catchment vessel and radial buttress ribs fit cleanly into a compact starter height."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p010.svg",
         "needs": [
@@ -974,7 +1144,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Curved upturned eaves arrayed across five decreasing tiers showcase curve-based Blender work."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p011.svg",
         "needs": [
@@ -1031,7 +1218,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Clear cylindrical gauge core, stepped wave plinth, and roof signal deck keep modeling straightforward."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p012.svg",
         "needs": [
@@ -1088,7 +1292,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Lathe turning, circular bracket arrays, and a faceted glass lantern show classic Blender craft."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "shots/parts/p013.jpg",
         "needs": [
@@ -1145,7 +1366,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "A turned drum, ribbed hemisphere dome, and projecting brass telescope read immediately at city scale."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "shots/parts/p014.jpg",
         "needs": [
@@ -1202,7 +1440,24 @@
         "effort": {
           "minutes": 70,
           "model": "heavy",
+          "label": "heavy effort",
           "why": "Swept helical buttresses, open belfry arches, and lathe-turned bells create a signature skyline landmark."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            100.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 55,
+          "max_m": 100
         },
         "preview": "shots/parts/p015.jpg",
         "needs": [
@@ -1259,7 +1514,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Elevated bay window room on arched stone piers offers crisp industrial detail in starter range."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p016.svg",
         "needs": [
@@ -1316,7 +1588,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Twin arched glass vaults anchored by a round stair turret deliver strong curvature with modest parts."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p017.svg",
         "needs": [
@@ -1373,7 +1662,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Mirroring paired shafts around a curved skybridge tests clean symmetry and arched framing."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p018.svg",
         "needs": [
@@ -1430,7 +1736,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Graduated cylindrical pipes arrayed around arched chambers produce crisp rhythmic shadows."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p019.svg",
         "needs": [
@@ -1487,7 +1810,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "A grounded arched portico with a single projecting hoist gable and turret stays clean and compact."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p020.svg",
         "needs": [
@@ -1544,7 +1884,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Curved waiting canopy and spiral stair make a welcoming low civic landmark."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p021.svg",
         "needs": [
@@ -1601,7 +1958,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Stepped vaulted chambers feeding a tapered iron-banded chimney create an unmistakable industrial profile."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p022.svg",
         "needs": [
@@ -1658,7 +2032,24 @@
         "effort": {
           "minutes": 70,
           "model": "heavy",
+          "label": "heavy effort",
           "why": "Combines an arched foundry hall, exposed truss gantry, and multi-tiered belfry with turned bells."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            100.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 55,
+          "max_m": 100
         },
         "preview": "thumbs/slot-p023.svg",
         "needs": [
@@ -1715,7 +2106,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "A tilted bronze ring dial and curved terraced plinth create clear sculptural form quickly."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p024.svg",
         "needs": [
@@ -1772,7 +2180,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Joining angled bevelled wings to a curved central glass drum rewards careful boolean and curve alignment."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p025.svg",
         "needs": [
@@ -1829,7 +2254,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Arched colonnades paired with a curved mansard greenhouse cap create rich architectural rhythm."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p026.svg",
         "needs": [
@@ -1886,7 +2328,24 @@
         "effort": {
           "minutes": 70,
           "model": "heavy",
+          "label": "heavy effort",
           "why": "Deep arched bays, grand entry stairs, and a glowing barrel-vault reading hall demand full showcase craft."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            100.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 55,
+          "max_m": 100
         },
         "preview": "thumbs/slot-p027.svg",
         "needs": [
@@ -1943,7 +2402,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "A clean triumphal arch paired with a lathe-turned brass ring sphere inside the oculus."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p028.svg",
         "needs": [
@@ -2000,7 +2476,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Radial array of wheel paddles combined with stone aqueduct arches makes an engaging civic piece."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p029.svg",
         "needs": [
@@ -2057,7 +2550,24 @@
         "effort": {
           "minutes": 70,
           "model": "heavy",
+          "label": "heavy effort",
           "why": "Curved street marquee, fluted masonry fly-tower, and domed upper rotunda deliver dramatic night presence."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            100.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 55,
+          "max_m": 100
         },
         "preview": "thumbs/slot-p030.svg",
         "needs": [
@@ -2114,7 +2624,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Lathe-turned drum, radial corbel bands, and conical spire roof stay clean and faithful."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p031.svg",
         "needs": [
@@ -2171,7 +2698,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Curved external brass tube loops against bevelled brick piers highlight Blender curve workflows."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p032.svg",
         "needs": [
@@ -2228,7 +2772,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Clustered domes with recessed oculi and arched travertine loggias reward lathe and array skills."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p033.svg",
         "needs": [
@@ -2285,7 +2846,24 @@
         "effort": {
           "minutes": 70,
           "model": "heavy",
+          "label": "heavy effort",
           "why": "Fluted portico columns, tiered stone balustrades, and a tall ribbed spire span the full showcase height."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            100.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 55,
+          "max_m": 100
         },
         "preview": "thumbs/slot-p034.svg",
         "needs": [
@@ -2342,7 +2920,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Swept iron canopy arches over turned columns fit comfortably in the starter tier."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p035.svg",
         "needs": [
@@ -2399,7 +2994,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Tall arched facade bays, iron trestle roof tank, and glazed studio combine craft with city character."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p036.svg",
         "needs": [
@@ -2456,7 +3068,24 @@
         "effort": {
           "minutes": 20,
           "model": "light",
+          "label": "light effort",
           "why": "Radial column pairs and a scalloped lathe dome produce graceful proportions quickly."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            42.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 18,
+          "max_m": 42
         },
         "preview": "thumbs/slot-p037.svg",
         "needs": [
@@ -2513,7 +3142,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Curved cantilevered decks and turned meteorological instruments stand out against taller neighbours."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p038.svg",
         "needs": [
@@ -2570,7 +3216,24 @@
         "effort": {
           "minutes": 40,
           "model": "standard",
+          "label": "standard effort",
           "why": "Twin cylindrical turrets linked by an arched bridge create an immediately readable civic silhouette."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            68.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 34,
+          "max_m": 68
         },
         "preview": "thumbs/slot-p039.svg",
         "needs": [
@@ -2627,7 +3290,24 @@
         "effort": {
           "minutes": 70,
           "model": "heavy",
+          "label": "heavy effort",
           "why": "Sweeping parabolic arches, fluted podium colonnade, and twin domes form a crowning anchor for the district."
+        },
+        "slot_box": {
+          "min": [
+            -14.5,
+            -0.01,
+            -14.5
+          ],
+          "max": [
+            14.5,
+            100.02,
+            14.5
+          ]
+        },
+        "height_band": {
+          "min_m": 55,
+          "max_m": 100
         },
         "preview": "thumbs/slot-p040.svg",
         "needs": [

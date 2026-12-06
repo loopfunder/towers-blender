@@ -47,6 +47,7 @@ jobs:
               id="$(basename "$dir")"
               mkdir -p "_site/parts/$id"
               cp "$dir/part.gltf" "$dir/part.json" "_site/parts/$id/"
+              if [ -f "$dir/build.py" ]; then cp "$dir/build.py" "_site/parts/$id/"; fi
             fi
           done
           for extra in shots thumbs release premiere; do
@@ -57,8 +58,8 @@ jobs:
         if: ${{ !github.event.repository.private }}
         uses: actions/cache@v4
         with:
-          path: /tmp/blender-4.2.9-linux-x64
-          key: blender-linux-x64-4.2.9-dfbc127a7d28
+          path: /tmp/blender-5.3.0-linux-x64
+          key: blender-linux-x64-5.3.0-dacb8264197a
 
       - name: Build the GLB, USDZ and remix catalogue
         if: ${{ !github.event.repository.private }}
@@ -66,10 +67,10 @@ jobs:
           set -euo pipefail
           node tools/remix/fetch-desk-credits.mjs --out _site/credits.json || cp desk/credits.json _site/credits.json
           node tools/remix/build-formats.mjs --out _site
-          BLENDER_DIR="/tmp/blender-4.2.9-linux-x64"
+          BLENDER_DIR="/tmp/blender-5.3.0-linux-x64"
           BLENDER_BIN="$BLENDER_DIR/blender"
-          BLENDER_URL="https://download.blender.org/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz"
-          BLENDER_SHA="dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846"
+          BLENDER_URL="https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+          BLENDER_SHA="dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05"
           SERVED="gltf,glb"
           if [ ! -x "$BLENDER_BIN" ]; then
             if curl -fsSL --retry 2 --max-time 180 "$BLENDER_URL" -o /tmp/blender.tar.xz \

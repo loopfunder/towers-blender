@@ -125,6 +125,17 @@ export function buildCatalog({
     const bounds = sceneBounds(gltf);
     const pieceExtensions = [...new Set((Array.isArray(gltf.extensionsUsed) ? gltf.extensionsUsed : []).filter((e) => typeof e === 'string' && e.trim()))].sort();
     for (const ext of pieceExtensions) allExtensions.add(ext);
+    const animCount = Array.isArray(gltf.animations) ? gltf.animations.length : 0;
+    const skinCount = Array.isArray(gltf.skins) ? gltf.skins.length : 0;
+    const camCount = Array.isArray(gltf.cameras) ? gltf.cameras.length : 0;
+    const lightCount = Array.isArray(gltf.extensions?.KHR_lights_punctual?.lights)
+      ? gltf.extensions.KHR_lights_punctual.lights.length
+      : 0;
+    const features = {};
+    if (animCount > 0) features.animations_count = animCount;
+    if (skinCount > 0) features.skins_count = skinCount;
+    if (camCount > 0) features.cameras_count = camCount;
+    if (lightCount > 0) features.lights_count = lightCount;
     const files = {};
     for (const fmt of Object.keys(FORMATS)) {
       const path = `${CATALOG_DIR}/${item.id}/${GLTF_STEM}.${fmt}`;
@@ -164,6 +175,7 @@ export function buildCatalog({
       triangles: item.geometry?.triangles,
       tool: meta.tool ? [meta.tool, meta.tool_version].filter(Boolean).join(' ') : undefined,
       extensions_used: pieceExtensions.length ? pieceExtensions : undefined,
+      features: Object.keys(features).length ? features : undefined,
       files,
       companion_files: Object.keys(companionFiles).length ? companionFiles : undefined,
       thumbnail: photo,
