@@ -36,6 +36,7 @@
     ]
   },
   "grounded": true,
+  "real_scale": true,
   "allowed_extensions": [],
   "used_extensions": [
     "KHR_materials_clearcoat",

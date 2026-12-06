@@ -58,9 +58,24 @@ function collectBundleFiles(slotDir, prefix = '') {
   return out;
 }
 
+function loadDeskCreditsMap(root) {
+  const candidates = [process.env.DESK_CREDITS_PATH, join(root, 'desk/credits.json')].filter(Boolean);
+  for (const p of candidates) {
+    if (!existsSync(p)) continue;
+    try {
+      const doc = JSON.parse(readFileSync(p, 'utf8'));
+      if (doc && typeof doc === 'object' && doc.items && typeof doc.items === 'object') return doc.items;
+    } catch {
+      // ignore unreadable fallback
+    }
+  }
+  return {};
+}
+
 export function buildIndexData(root = ROOT, { local = false } = {}) {
   const project = loadProject(join(root, 'desk/project.json'));
   const kit = readBaseJson(join(root, 'desk/kit.json'));
+  const deskCredits = loadDeskCreditsMap(root);
   const seedSet = new Set(kit.seedIds ?? []);
   const itemsDir = join(root, 'desk/items');
   const partsDir = join(root, 'parts');
@@ -101,8 +116,9 @@ export function buildIndexData(root = ROOT, { local = false } = {}) {
         builtIds.add(id);
         fingerprints.push({ item_id: id, fingerprint: verdict.fingerprint });
 
-        let author = seedSet.has(id) ? SEED_AUTHOR : 'contributor';
-        if (!local && !seedSet.has(id)) {
+        const deskMaker = deskCredits[id]?.maker;
+        let author = deskMaker || (seedSet.has(id) ? SEED_AUTHOR : 'contributor');
+        if (!deskMaker && !local && !seedSet.has(id)) {
           const rec = addedCredit(`parts/${id}/part.json`, root);
           const resolved = credit(rec, project.desk_bot_id);
           if (resolved) author = resolved;
