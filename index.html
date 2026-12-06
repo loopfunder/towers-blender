@@ -43,27 +43,19 @@
     <section class="viewer-card">
       <div class="toolbar">
         <div class="toolbar-group">
-          <button id="mode-orbit" class="btn is-active" type="button">Orbit</button>
-          <button id="mode-walk" class="btn" type="button">Walk avenues</button>
-          <button id="sky-toggle" class="btn" type="button">Dusk sky</button>
-        </div>
-        <div class="toolbar-group">
           <button class="btn" type="button" data-preset="skyline">Skyline</button>
           <button class="btn" type="button" data-preset="avenue">Avenue</button>
           <button class="btn" type="button" data-preset="belfry">Belfry</button>
           <button class="btn" type="button" data-preset="high">Overview</button>
         </div>
-        <div id="walk-controls" class="toolbar-group" hidden>
-          <button class="btn" type="button" data-step="8,0">Step forward</button>
-          <button class="btn" type="button" data-step="-8,0">Step back</button>
-          <button class="btn" type="button" data-step="0,-6">Left</button>
-          <button class="btn" type="button" data-step="0,6">Right</button>
+        <div class="toolbar-group">
+          <button id="avenue-walk" class="btn" type="button">Avenue walk</button>
+          <button id="sky-toggle" class="btn" type="button">Dusk sky</button>
         </div>
       </div>
 
       <div class="stage-wrap">
         <div id="stage"></div>
-        <div id="plate-layer"></div>
       </div>
 
       <div id="replay-bar" class="replay-bar" hidden>
@@ -80,7 +72,7 @@
     </section>
 
     <aside id="inspector" class="inspector" aria-live="polite">
-      <p>Select any tower or open lot outline to inspect its dimensions and ticket.</p>
+      <p>Select any tower or open lot to inspect its dimensions, credit, and ticket.</p>
     </aside>
   </main>
 

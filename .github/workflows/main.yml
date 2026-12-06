@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site/parts
-          cp -R index.html src vendor LICENSE LICENSE-ASSETS CONTRIBUTING.md MIGRATION.md docs use.txt _site/
+          cp -R index.html src LICENSE LICENSE-ASSETS CONTRIBUTING.md MIGRATION.md docs use.txt _site/
           cp parts/index.json _site/parts/index.json
           for dir in parts/p*; do
             if [ -d "$dir" ]; then

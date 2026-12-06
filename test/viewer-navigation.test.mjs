@@ -18,12 +18,15 @@ const archive = { ...slot, built: true, builder: '~sol-builder', arrivedAt: null
 const vacancy = { ...slot, id: 'p019', item_id: 'p019', built: false, builder: null, part: null };
 const index = { ...catalogue, items: [seed, seed2, archive, vacancy] };
 const app = new URL('../src/app.js', import.meta.url);
-const viewerModule = 'data:text/javascript,' + encodeURIComponent(
-  'export const createCityViewer = options => globalThis.testCityViewer(options);',
-);
+const viewerModule = 'data:text/javascript,' + encodeURIComponent(`
+  export const CATALOG_URL = 'https://loopfunder.com/catalog/towers-blender.json';
+  export const pieceUrl = (id) => 'https://loopfunder.com/help-build/towers-blender/piece/' + encodeURIComponent(id);
+  export const mergeCatalogIntoIndex = (idx) => idx;
+  export const createCityViewer = (options) => globalThis.testCityViewer(options);
+`);
 const hook = 'data:text/javascript,' + encodeURIComponent(`
   export function resolve(specifier, context, nextResolve) {
-    if (specifier === './viewer3d.js' && context.parentURL.startsWith(${JSON.stringify(app.href + '?')})) {
+    if (specifier === './shared-viewer.js' && context.parentURL.startsWith(${JSON.stringify(app.href + '?')})) {
       return { url: ${JSON.stringify(viewerModule)}, shortCircuit: true };
     }
     return nextResolve(specifier, context);

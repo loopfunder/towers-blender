@@ -1,19 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { declutterPlates } from '../src/plate-layout.js';
+import { placeTower } from '../src/shared-viewer.js';
+import { PLOT_SIZE, PITCH } from '../src/city-grid.js';
 
-test('overlapping labels: the nearest one shows, the selected one always shows', () => {
-  const plates = [
-    { id: 'far', x: 100, y: 100, w: 120, h: 30, depth: 0.9 },
-    { id: 'near', x: 110, y: 104, w: 120, h: 30, depth: 0.2 },
-    { id: 'apart', x: 400, y: 100, w: 120, h: 30, depth: 0.95 },
-  ];
-  assert.deepEqual([...declutterPlates(plates)].sort(), ['apart', 'near']);
-  plates[0].pinned = true;
-  assert.deepEqual([...declutterPlates(plates)].sort(), ['apart', 'far']);
-  assert.equal(declutterPlates([]).size, 0);
-  const stack = Array.from({ length: 30 }, (_, i) => ({ id: `p${i}`, x: 200 + i, y: 200, w: 140, h: 34, depth: i }));
-  assert.deepEqual([...declutterPlates(stack)], ['p0']);
+test('shared viewer placements keep every plot separated by the 12 m avenue gap at true scale', () => {
+  const plots = ['p001', 'p002', 'p004', 'p005', 'p013', 'p014'];
+  const placements = plots.map((id, i) => placeTower({ item_id: id }, i));
+  for (let i = 0; i < placements.length; i++) {
+    assert.equal(placements[i].scale, 1);
+    for (let j = i + 1; j < placements.length; j++) {
+      const dx = placements[i].position[0] - placements[j].position[0];
+      const dz = placements[i].position[2] - placements[j].position[2];
+      const dist = Math.hypot(dx, dz);
+      assert.ok(dist >= PITCH - 1e-6, `${plots[i]} and ${plots[j]} overlap`);
+      assert.ok(dist > PLOT_SIZE, `${plots[i]} and ${plots[j]} lack avenue separation`);
+    }
+  }
 });
 
 test('camera presets follow the towers that exist', async () => {

@@ -58,11 +58,15 @@ describe('Wording hard rules across site, docs, migration guide, and tickets', (
 });
 
 describe('Static site, live view, replay, and rendered media', () => {
-  it('uses vendored Three.js, zero innerHTML, and working live/replay modules', () => {
+  it('uses the shared Loopfunder viewer, zero innerHTML, and working live/replay modules', () => {
     const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
     assert.match(html, /desk-kit\.css/);
     assert.doesNotMatch(html, /https?:\/\/[^"']*(?:cdn|unpkg|jsdelivr|googleapis|cdnjs)/i);
-    assert.equal(existsSync(join(ROOT, 'vendor/three.mjs')), true);
+    assert.equal(existsSync(join(ROOT, 'src/shared-viewer.js')), true);
+    assert.match(
+      readFileSync(join(ROOT, 'src/shared-viewer.js'), 'utf8'),
+      /https:\/\/loopfunder\.com\/js\/hb-viewer\/v1\/hb-viewer\.js/,
+    );
     for (const file of readdirSync(join(ROOT, 'src')).filter((f) => f.endsWith('.js'))) {
       const code = readFileSync(join(ROOT, 'src', file), 'utf8');
       assert.equal(/\.innerHTML\b/.test(code), false, `src/${file} must not use innerHTML`);

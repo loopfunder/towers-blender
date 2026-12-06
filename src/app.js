@@ -1,22 +1,24 @@
 // Application controller for City of Towers in Blender.
 // Zero innerHTML usage: all text rendered via textContent.
-import { createCityViewer } from './viewer3d.js';
+import {
+  CATALOG_URL,
+  createCityViewer,
+  mergeCatalogIntoIndex,
+  pieceUrl,
+} from './shared-viewer.js';
 import { claimUrl, relativeTime, slotLabel, watchActivity } from './activity.js';
 import { createPresenceController } from './presence.js';
 import { makeReplay, replayFrame } from './replay.js';
 
 const stageEl = document.getElementById('stage');
-const plateLayer = document.getElementById('plate-layer');
 const inspectorEl = document.getElementById('inspector');
 const listEl = document.getElementById('plot-list');
 const creditsEl = document.getElementById('credits-list');
 const boxCreditsEl = document.getElementById('box-credits-list');
 const statsEl = document.getElementById('city-stats');
 const tierFilterEl = document.getElementById('tier-filter');
-const modeOrbitBtn = document.getElementById('mode-orbit');
-const modeWalkBtn = document.getElementById('mode-walk');
-const walkControlsEl = document.getElementById('walk-controls');
 const skyBtn = document.getElementById('sky-toggle');
+const avenueWalkBtn = document.getElementById('avenue-walk');
 const liveToggle = document.getElementById('live-toggle');
 const liveStatusEl = document.getElementById('live-status');
 const presenceToggle = document.getElementById('presence-toggle');
@@ -60,8 +62,12 @@ function el(tag, className, text) {
 
 const viewer = createCityViewer({
   container: stageEl,
-  plateLayer,
   onSelect: (id) => selectPlot(id, { push: true }),
+  onWalkState: (active) => {
+    if (!avenueWalkBtn) return;
+    avenueWalkBtn.classList?.toggle?.('is-active', active);
+    avenueWalkBtn.textContent = active ? 'Stop walk' : 'Avenue walk';
+  },
 });
 
 function selectPlot(id, { frame = false, push = false } = {}) {
@@ -70,7 +76,7 @@ function selectPlot(id, { frame = false, push = false } = {}) {
   const hash = `#${id}`;
   if (push && window.location.hash !== hash) window.history.pushState(null, '', hash);
   viewer.selectItem(id);
-  if (frame) viewer.focusPlot(id, item.geometry?.height_m);
+  if (frame) viewer.focusPlot(id, item.geometry?.height_m ?? (item.height_band?.min_m + item.height_band?.max_m) * 0.5);
   renderInspector(item);
   return true;
 }
@@ -131,6 +137,11 @@ function renderInspector(item) {
     addRow('Geometry', `${item.geometry.triangles.toLocaleString()} tris · ${item.geometry.materials} PBR mats`);
     addRow('Off-axis surface', `${(item.geometry.off_axis_area_share * 100).toFixed(1)}% · ${item.geometry.distinct_normals} normals`);
     addRow('Bundle size', `${(item.part.total_bytes / 1024).toFixed(1)} KB (${item.part.licence})`);
+  } else if (item.built) {
+    const maker = item.builder || '~towers-seed';
+    const makerDd = el('dd', '');
+    makerDd.appendChild(makeLink(contributorHref(maker, 'towers-blender'), maker, 'credit-link'));
+    meta.append(el('dt', '', 'Maker'), makerDd);
   } else {
     const liveRow = liveMap.get(item.id);
     if (liveRow) addRow('Desk status', slotLabel(liveRow));
@@ -139,12 +150,14 @@ function renderInspector(item) {
   inspectorEl.appendChild(meta);
 
   const actions = el('div', 'insp-actions');
-  const focusBtn = el('button', 'btn btn-secondary', 'Frame plot');
+  const focusBtn = el('button', 'btn btn-secondary', item.built ? 'Frame tower' : 'Frame plot');
   focusBtn.type = 'button';
   focusBtn.addEventListener('click', () => viewer.focusPlot(item.id, item.geometry?.height_m));
   actions.appendChild(focusBtn);
 
-  if (!item.built) {
+  if (item.built) {
+    actions.appendChild(makeLink(item.pieceUrl || pieceUrl(item.id), 'Piece page', 'btn btn-primary'));
+  } else {
     const claim = document.createElement('a');
     claim.className = 'btn btn-primary';
     claim.href = claimUrl(item.id);
@@ -205,11 +218,7 @@ function renderCredits() {
     li.append(strong, el('span', '', ' — '));
     (entry.towers ?? []).forEach((t, idx) => {
       if (idx > 0) li.appendChild(el('span', '', ', '));
-      const a = makeLink(`#${encodeURIComponent(t.id)}`, `${t.id.toUpperCase()} ${t.title}`, 'credit-piece-link', false);
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        selectPlot(t.id, { frame: true, push: true });
-      });
+      const a = makeLink(pieceUrl(t.id), `${t.id.toUpperCase()} ${t.title}`, 'credit-piece-link');
       li.appendChild(a);
     });
     creditsEl.appendChild(li);
@@ -233,7 +242,7 @@ function renderCredits() {
 function applyReplayStep(step) {
   if (!replayData) return;
   const frame = replayFrame(replayData, step);
-  viewer.setVisibleIds(frame.ids);
+  viewer.setVisibleIds(frame.end ? null : frame.ids);
   replayCaptionEl.textContent = frame.event
     ? `${step} / ${replayData.events.length} · ${frame.event.id.toUpperCase()} ${frame.event.title}`
     : `0 / ${replayData.events.length} · Empty city grid`;
@@ -284,35 +293,22 @@ function setupReplay() {
 for (const btn of document.querySelectorAll('[data-preset]')) {
   btn.addEventListener('click', () => viewer.focusPreset(btn.dataset.preset));
 }
-modeOrbitBtn.addEventListener('click', () => {
-  viewer.setMode('orbit');
-  modeOrbitBtn.classList.add('is-active');
-  modeWalkBtn.classList.remove('is-active');
-  walkControlsEl.hidden = true;
-});
-modeWalkBtn.addEventListener('click', () => {
-  viewer.setMode('walk');
-  modeWalkBtn.classList.add('is-active');
-  modeOrbitBtn.classList.remove('is-active');
-  walkControlsEl.hidden = false;
-});
-for (const btn of document.querySelectorAll('[data-step]')) {
-  btn.addEventListener('click', () => {
-    const [f, s] = btn.dataset.step.split(',').map(Number);
-    viewer.stepWalk(f, s);
+if (avenueWalkBtn) {
+  avenueWalkBtn.addEventListener('click', () => viewer.toggleAvenueWalk());
+}
+if (skyBtn) {
+  skyBtn.addEventListener('click', () => {
+    duskMode = !duskMode;
+    skyBtn.textContent = duskMode ? 'Day sky' : 'Dusk sky';
+    viewer.setLighting(duskMode);
   });
 }
-skyBtn.addEventListener('click', () => {
-  duskMode = !duskMode;
-  viewer.setLighting(duskMode);
-  skyBtn.textContent = duskMode ? 'Day sky' : 'Dusk sky';
-});
 tierFilterEl.addEventListener('change', renderList);
 
 const activity = watchActivity({
   onUpdate(state) {
     liveMap = state.live;
-    viewer.setLiveConstruction(liveMap);
+    viewer.setLiveConstruction?.(liveMap);
     const latest = state.recent[0];
     liveStatusEl.textContent = latest
       ? `Live · ${latest.item_id.toUpperCase()} ${latest.kind} (${relativeTime(latest.at)})`
@@ -341,15 +337,36 @@ const presence = createPresenceController({
 });
 presenceToggle.addEventListener('change', () => presence.enable(presenceToggle.checked));
 
+async function fetchLiveCatalog() {
+  try {
+    const res = await fetch(CATALOG_URL, { credentials: 'omit' });
+    if (!res || res.ok === false) return null;
+    const doc = await res.json();
+    return Array.isArray(doc?.pieces) ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
 async function init() {
-  const res = await fetch('./parts/index.json');
-  indexData = await res.json();
-  statsEl.textContent = `${indexData.counts.built} built · ${indexData.counts.open} open of the first ${indexData.counts.total} plots · ${indexData.counts.city_plots_total} total city plots`;
+  const [indexRes, liveCatalog] = await Promise.all([
+    fetch('./parts/index.json'),
+    fetchLiveCatalog(),
+  ]);
+  const rawIndex = await indexRes.json();
+  indexData = mergeCatalogIntoIndex(rawIndex, liveCatalog);
+
+  const totalSlots = indexData.counts?.total ?? indexData.items.length;
+  const builtCount = indexData.liveBuiltCount ?? indexData.counts?.built ?? 0;
+  const openCount = Math.max(0, totalSlots - builtCount);
+  const cityTotal = indexData.counts?.city_plots_total ?? 120;
+  statsEl.textContent = `${builtCount} built · ${openCount} open of the first ${totalSlots} plots · ${cityTotal} total city plots`;
+
   renderList();
   renderCredits();
   setupReplay();
   if (!restorePlotFromHash()) selectDefaultPlot();
-  await viewer.loadIndex(indexData);
+  await viewer.loadIndex(indexData, liveCatalog);
   liveToggle.checked = true;
   activity.setLive(true);
 }

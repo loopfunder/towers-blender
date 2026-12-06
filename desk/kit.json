@@ -29,7 +29,6 @@
   "pages": [
     "index.html",
     "src",
-    "vendor",
     "parts",
     "LICENSE",
     "LICENSE-ASSETS"
