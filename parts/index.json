@@ -1213,13 +1213,13 @@
       },
       "preview": "thumbs/slot-p012.svg",
       "detail": {
-        "summary": "A riverside limestone gauge tower with a recessed vertical bronze tide scale, curved wave-break plinth, arched boat landing, and a glazed harbormaster signal room.",
+        "summary": "A riverside limestone gauge tower with a recessed vertical bronze tide scale, curved breakwater plinth, arched boat landing, and a glazed harbormaster signal room.",
         "tier": "starter",
         "effort": {
           "minutes": 20,
           "model": "light",
           "label": "light effort",
-          "why": "Clear cylindrical gauge core, stepped wave plinth, and roof signal deck keep modeling straightforward."
+          "why": "Clear cylindrical gauge core, stepped breakwater plinth, and roof signal deck keep modeling straightforward."
         },
         "slot_box": {
           "min": [
