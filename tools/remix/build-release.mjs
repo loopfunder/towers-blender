@@ -6,15 +6,16 @@
 // The zip holds one folder with catalog.json, use.txt, the licence files, CREDITS.txt and
 // <catalog>/<id>/{part.gltf, part.json, part.glb[, part.usdz]}. Entries are sorted and carry a fixed
 // date, so the same commit gives the same zip (USDZ bytes depend on the Blender build).
-// Maker credit comes from git history, so run it in a full clone (not a shallow one).
+// Maker credit comes from desk/credits.json (the Desk credit ledger), never git author history.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
-import { buildCatalog, catalogText, CREDIT_LINE, indexFromDisk, warnPlaceholderMakers } from './build-catalog.mjs';
+import { buildCatalog, catalogText, CREDIT_LINE, indexFromDisk, normalizeIndex } from './build-catalog.mjs';
 import { buildFormats, verifyFormats } from './build-formats.mjs';
 import {
-  CATALOG_DIR, COMPANION_FILES, gitCommit, GLTF_FILE, isMainModule, LICENCE, META_FILE, PROJECT_SLUG, PROJECT_TITLE,
+  assertCleanMaker, assertCreditMatchesMaker, CATALOG_DIR, COMPANION_FILES, gitCommit, GLTF_FILE, isMainModule,
+  LICENCE, META_FILE, PROJECT_SLUG, PROJECT_TITLE,
 } from './lib.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -29,10 +30,14 @@ export function creditsText(catalog) {
     '',
     `  ${CREDIT_LINE}`,
     '',
-    `Pieces and their makers (the handle recorded in ${CATALOG_DIR}/index.json on the repository):`,
+    'Pieces and their makers (verified against the Desk credit ledger):',
     '',
   ];
-  for (const p of catalog.pieces) lines.push(`  ${p.id}  ${p.title}  by ${p.maker ?? 'Loopfunder contributors'}  (${p.licence})`);
+  for (const p of catalog.pieces) {
+    assertCleanMaker(p.maker, { verifiedDeskMaker: true, context: p.id });
+    assertCreditMatchesMaker({ maker: p.maker, credit: p.credit, context: p.id });
+    lines.push(`  ${p.id}  ${p.title}  by ${p.maker}  (${p.licence})`);
+  }
   lines.push('', `The code in the repository is ${LICENCE.code} (see LICENSE).`, `Repository: ${catalog.links.repo}`, '');
   return lines.join('\n');
 }
@@ -122,7 +127,18 @@ export function readZipEntries(buf) {
   return entries;
 }
 
-export function buildRelease({ root = ROOT, index, outDir, commit, usdz = false, blender = 'blender', verify = false, log = () => {} }) {
+export function buildRelease({
+  root = ROOT,
+  index: rawIndex,
+  outDir,
+  commit,
+  usdz = false,
+  blender = 'blender',
+  verify = false,
+  creditsPath = null,
+  log = () => {},
+}) {
+  const index = normalizeIndex(rawIndex);
   const name = `${PROJECT_SLUG}-${commit.slice(0, 12)}`;
   const stage = join(outDir, name);
   rmSync(stage, { recursive: true, force: true });
@@ -143,7 +159,15 @@ export function buildRelease({ root = ROOT, index, outDir, commit, usdz = false,
     log(`verified ${results.length} pieces in Blender`);
   }
   // Hash the files exactly as staged: this catalogue describes this zip and nothing else.
-  const catalog = buildCatalog({ root, index, siteDir: stage, commit, served: ['gltf', 'glb'], releaseRoot: `${name}/` });
+  const catalog = buildCatalog({
+    root,
+    index,
+    siteDir: stage,
+    commit,
+    served: ['gltf', 'glb'],
+    releaseRoot: `${name}/`,
+    creditsPath,
+  });
   writeFileSync(join(stage, 'catalog.json'), catalogText(catalog));
   writeFileSync(join(stage, 'CREDITS.txt'), creditsText(catalog));
   copyFileSync(join(root, 'use.txt'), join(stage, 'use.txt'));
@@ -156,10 +180,10 @@ export function buildRelease({ root = ROOT, index, outDir, commit, usdz = false,
   return { zipPath, stage, catalog };
 }
 
-// The registry builds the index (makers from git history). A project without one yet is listed from disk.
-async function releaseIndex(root) {
+// The registry builds the index; a project without one yet is listed from disk.
+async function releaseIndex(root, { creditsPath = null } = {}) {
   const registry = join(root, 'tools/registry/registry-format.mjs');
-  if (!existsSync(registry)) return indexFromDisk(root);
+  if (!existsSync(registry)) return indexFromDisk(root, { creditsPath });
   const { buildIndexData } = await import(pathToFileURL(registry).href);
   return buildIndexData(root, { local: false });
 }
@@ -168,16 +192,17 @@ if (isMainModule(import.meta.url)) {
   const argv = process.argv.slice(2);
   const opt = (flag, fallback) => { const i = argv.indexOf(flag); return i >= 0 ? argv[i + 1] : fallback; };
   try {
+    const creditsPath = opt('--credits', null);
     const { zipPath, catalog } = buildRelease({
-      index: await releaseIndex(ROOT),
+      index: await releaseIndex(ROOT, { creditsPath }),
       outDir: resolve(opt('--out', join(ROOT, 'dist'))),
       commit: opt('--commit') ?? gitCommit(ROOT),
       usdz: argv.includes('--usdz'),
       verify: argv.includes('--verify'),
       blender: opt('--blender', process.env.BLENDER ?? 'blender'),
+      creditsPath,
       log: (line) => console.log(line),
     });
-    warnPlaceholderMakers(catalog);
     console.log(`RELEASE OK: ${zipPath} (${statSync(zipPath).size} bytes, ${catalog.pieces.length} pieces)`);
   } catch (error) {
     console.error(`RELEASE FAILED: ${error.message}`);

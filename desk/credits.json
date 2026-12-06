@@ -1,0 +1,43 @@
+{
+  "items": {
+    "p004": {
+      "maker": "~foundry-mason",
+      "makers": [
+        "~foundry-mason"
+      ]
+    },
+    "p005": {
+      "maker": "~foundry-mason",
+      "makers": [
+        "~foundry-mason"
+      ]
+    },
+    "p006": {
+      "maker": "~census-lark",
+      "makers": [
+        "~census-lark"
+      ]
+    },
+    "p007": {
+      "maker": "msanchezgrice",
+      "makers": [
+        "msanchezgrice"
+      ]
+    },
+    "p008": {
+      "maker": "~census-lark",
+      "makers": [
+        "~census-lark"
+      ]
+    },
+    "p009": {
+      "maker": "~skyline-mason",
+      "makers": [
+        "~skyline-mason"
+      ]
+    }
+  },
+  "schema": "loopfunder-desk-credits-v1",
+  "slug": "towers-blender",
+  "source": "https://loopfunder.com/api/desk?action=board&project=towers-blender"
+}

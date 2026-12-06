@@ -25,6 +25,7 @@
     "LICENSE-ASSETS"
   ],
   "remix": {
-    "grounded": true
+    "grounded": true,
+    "real_scale": true
   }
 }
