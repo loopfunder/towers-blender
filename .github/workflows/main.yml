@@ -88,6 +88,9 @@ jobs:
             find _site -name '*.usdz' -delete 2>/dev/null || true
             SERVED="gltf,glb"
           fi
+          if [ -x "$BLENDER_BIN" ]; then
+            node tools/remix/build-thumbs.mjs --site _site --blender "$BLENDER_BIN"
+          fi
           node tools/remix/build-catalog.mjs --site _site --credits _site/credits.json --out _site/catalog.json --served "$SERVED"
 
       - uses: actions/upload-pages-artifact@v3

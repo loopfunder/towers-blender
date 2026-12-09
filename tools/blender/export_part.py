@@ -115,7 +115,7 @@ def export_bundle(
     note: str,
     licence: str = "CC-BY-4.0",
     out_dir: Path | None = None,
-    export_texcoords: bool = False,
+    export_texcoords: bool = True,
 ):
     if licence not in ALLOWED_LICENCES:
         raise ValueError(f"licence must be one of {ALLOWED_LICENCES}, got {licence!r}")
@@ -182,7 +182,8 @@ def _parse_cli():
     parser.add_argument("--note", required=True, help="One-line modeling note for part.json")
     parser.add_argument("--licence", default="CC-BY-4.0", choices=ALLOWED_LICENCES)
     parser.add_argument("--out", default=None, help="Optional output directory (defaults to parts/<slot>)")
-    parser.add_argument("--texcoords", action="store_true", help="Include UV texture coordinates")
+    parser.add_argument("--texcoords", dest="texcoords", action="store_true", default=True, help="Include UV texture coordinates (default)")
+    parser.add_argument("--no-texcoords", dest="texcoords", action="store_false", help="Omit UV texture coordinates")
     return parser.parse_args(argv)
 
 
