@@ -21,7 +21,7 @@ from pathlib import Path
 import bpy
 
 ROOT = Path(__file__).resolve().parents[2]
-MAX_BUNDLE_BYTES = 2 * 1024 * 1024
+MAX_BUNDLE_BYTES = 8 * 1024 * 1024
 ALLOWED_LICENCES = ("CC0-1.0", "CC-BY-4.0")
 
 
@@ -161,7 +161,7 @@ def export_bundle(
     total_bytes = gltf_path.stat().st_size + meta_path.stat().st_size
     if total_bytes > MAX_BUNDLE_BYTES:
         raise RuntimeError(
-            f"Bundle {slot_id} is {total_bytes} bytes, exceeding the {MAX_BUNDLE_BYTES} byte (2 MiB) cap"
+            f"Bundle {slot_id} is {total_bytes} bytes, exceeding the {MAX_BUNDLE_BYTES} byte (8 MiB) cap"
         )
     print(
         f"EXPORTED {slot_id}: part.gltf={gltf_path.stat().st_size} B, "

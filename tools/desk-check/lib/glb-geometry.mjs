@@ -13,7 +13,7 @@ const CHUNK_JSON = 0x4e4f534a; // "JSON"
 const CHUNK_BIN = 0x004e4942; // "BIN\0"
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
-export const MAX_GLTF_BYTES = 8 * 1024 * 1024; // 2 MiB Rung 1 bundle cap
+export const MAX_GLTF_BYTES = 8 * 1024 * 1024; // 8 MiB bundle cap
 const MAX_GLB_BYTES = 8 * 1024 * 1024;
 const MAX_JSON_CHUNK = 2 * 1024 * 1024;
 const HARD_MAX_TRIANGLES = 120_000;

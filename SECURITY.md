@@ -1,6 +1,6 @@
 # Security Model: City of Towers in Blender
 
-City of Towers in Blender accepts **Rung 1 UTF-8 text bundles only**: exactly two files per slot (`parts/<id>/part.gltf` and `parts/<id>/part.json`), capped at **2 MiB** total.
+City of Towers in Blender accepts **self-contained UTF-8 glTF 2.0 bundles**: up to 3 files per slot (`parts/<id>/part.gltf`, `parts/<id>/part.json`, and optional `parts/<id>/build.py`), capped at **8 MiB** total.
 
 ## Verification boundaries
 
