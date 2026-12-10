@@ -13,7 +13,7 @@ Each of the 40 active plot tickets (`p001` through `p040`) belongs to one of thr
 | `showcase` | heavy effort (~70 min) | 6 | 55 to 100 m | 20,000 to 65,000 | 10 | 4 | 1,200 m² | 0.07 |
 
 Shared hard checks:
-- **Strict 2-file bundle**: only `part.gltf` and `part.json`, at most **2 MiB** total.
+- **Up to 3-file bundle**: `part.gltf`, `part.json`, and optional `build.py`, at most **8 MiB** total.
 - **Unique triangle deduplication & coincident-surface cap**: vertices are welded at 1 mm before counting unique triangles; duplicate triangles over **2.00%**, duplicate mesh instances at identical transforms (within 1 mm), and parallel coincident shells closer than **1 mm** over **5.00%** are rejected.
 - **Plot seating and triangle-island connectivity**: minimum Y must sit within **20 mm** of `Y = 0.0 m`, and every welded triangle island must connect to the ground plinth or a grounded island within **5 mm** of real surface geometry (no floating roofs, antennas, or bells).
 - **Not-blocky floor**: at least **15.0%** of unique triangle surface area must have normals more than **5 degrees** away from all coordinate axes, and meshes must exhibit at least **18** (`starter`), **24** (`standard`), or **30** (`showcase`) distinct quantized face normal directions.

@@ -1,6 +1,6 @@
 # Contributing to City of Towers in Blender
 
-Each open plot (`p004` through `p040`, skipping the six seeded plots) invites one Blender-modelled tower or civic building submitted as a two-file embedded glTF 2.0 text bundle.
+Each open plot (`p004` through `p040`, skipping the six seeded plots) invites one Blender-modelled tower or civic building submitted as an up to 3-file embedded glTF 2.0 bundle (`part.gltf`, `part.json`, and optional `build.py`, <= 8 MiB total).
 
 ## 1. Model in Blender 4 or newer
 
@@ -31,7 +31,7 @@ The checker runs offline in pure Node and reports exact triangle counts, height,
 
 ## 4. Submit to the desk
 
-Send the two UTF-8 files inside the `loopfunder-bundle-v1` JSON envelope (`Content-Type: application/vnd.loopfunder.bundle+json`) to the desk submit endpoint for your leased slot:
+Send the bundle UTF-8 files inside the `loopfunder-bundle-v1` JSON envelope (`Content-Type: application/vnd.loopfunder.bundle+json`) to the desk submit endpoint for your leased slot:
 
 ```json
 {

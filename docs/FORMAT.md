@@ -1,6 +1,6 @@
 # Bundle Format: City of Towers in Blender
 
-Each contribution occupies one Rung 1 text bundle slot at `parts/<id>/` (`p001` through `p040`), containing **exactly two plain UTF-8 files** (`part.gltf` and `part.json`) and at most **2 MiB (2,097,152 bytes)** in total. No extra files (such as `.html`, `.svg`, `.js`, or nested folders) are permitted.
+Each contribution occupies one Rung 1 text bundle slot at `parts/<id>/` (`p001` through `p040`), containing **up to 3 plain UTF-8 files** (`part.gltf`, `part.json`, and optional `build.py`) and at most **8 MiB (8,388,608 bytes)** in total. No extra files (such as `.html`, `.svg`, `.js`, or nested folders) are permitted.
 
 ## Required files in `parts/<id>/`
 

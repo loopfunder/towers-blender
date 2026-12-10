@@ -8,7 +8,7 @@ import { parseStrictJson } from './lib/strict-json.mjs';
 
 export const STAGE = 'tower-part';
 export const MAX_BUNDLE_FILES = 3;
-export const MAX_BUNDLE_BYTES = 2 * 1024 * 1024; // 2 MiB
+export const MAX_BUNDLE_BYTES = 8 * 1024 * 1024; // 8 MiB
 export const MAX_BUILD_PY_BYTES = 65536; // 64 KiB
 export const ALLOWED_BUNDLE_FILES = new Set(['build.py', 'part.gltf', 'part.json']);
 export const ALLOWED_LICENCES = new Set(['CC0-1.0', 'CC-BY-4.0']);

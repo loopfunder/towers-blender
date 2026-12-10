@@ -8,7 +8,7 @@ The original **City of Towers** (`city-of-towers`, served at `towers.loopfunder.
 
 - No box-edition plot is deleted, hidden, or silently replaced.
 - No box-edition geometry is automatically converted or copied into Blender slots. Existing architectural themes may inspire open Blender tickets, while every Blender submission is original geometry modelled in Blender 4 or newer.
-- The original repository stays on its Rung 0 single-JSON format; `towers-blender` runs on Rung 1 embedded glTF 2.0 text bundles (`parts/<id>/part.gltf` + `part.json`, 2 files, at most 2 MiB total).
+- The original repository stays on its Rung 0 single-JSON format; `towers-blender` runs on Rung 1 embedded glTF 2.0 text bundles (`parts/<id>/part.gltf`, `part.json`, and optional `build.py`, up to 3 files, at most 8 MiB total).
 
 ## How contributor credit appears on both cities
 

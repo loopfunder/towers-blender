@@ -240,12 +240,12 @@ for (const t of TICKETS) {
   const brief = [
     t.summary,
     '',
-    `Model this building in Blender 4 or newer in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) for grid plot ${t.id} (row ${center.row + 1}, column ${center.col + 1}, world centre X = ${center.x} m, Z = ${center.z} m). Fit inside X [-14.5..14.5] m, Z [-14.5..14.5] m, and height band ${cfg.height_band.min_m} to ${cfg.height_band.max_m} m. Submit a Rung 1 text bundle inside parts/${t.id}/ containing part.gltf (embedded glTF 2.0 JSON with base64 data URIs and no external URIs), part.json (title, one-line note, CC0-1.0 or CC-BY-4.0 licence, tool and version), and optional build.py, up to 3 files and at most 2 MiB total. Verify locally with: node tools/desk-check/local.mjs parts/${t.id}`,
+    `Model this building in Blender 4 or newer in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) for grid plot ${t.id} (row ${center.row + 1}, column ${center.col + 1}, world centre X = ${center.x} m, Z = ${center.z} m). Fit inside X [-14.5..14.5] m, Z [-14.5..14.5] m, and height band ${cfg.height_band.min_m} to ${cfg.height_band.max_m} m. Submit a Rung 1 text bundle inside parts/${t.id}/ containing part.gltf (embedded glTF 2.0 JSON with base64 data URIs and no external URIs), part.json (title, one-line note, CC0-1.0 or CC-BY-4.0 licence, tool and version), and optional build.py, up to 3 files and at most 8 MiB total. Verify locally with: node tools/desk-check/local.mjs parts/${t.id}`,
     '',
     `Credit: your handle appears on this tower's brass plaque in the city and in the city's credits list.`,
   ].join('\n');
 
-  const acceptance = `Automatic Rung 1 ${t.tier} check: pure-Node bundle gate (parts/${t.id}/part.gltf, part.json, and optional build.py, up to 3 files, <= 2 MiB, no external URIs), strict glTF 2.0 JSON (only KHR_texture_transform / KHR_materials_emissive_strength / KHR_materials_clearcoat allowed; 0 cameras, lights, skins, animations; 1 scene), ${cfg.min_triangles} to ${cfg.max_triangles} unique triangles, fits 29 x 29 m buildable footprint and ${cfg.height_band.min_m} to ${cfg.height_band.max_m} m height band, rests on plot plinth Y = 0.0 m within 20 mm with all islands connected, <= 2% degenerate or duplicate triangles, >= ${cfg.min_materials} PBR materials, embedded PNG/JPEG textures <= 1024 px, >= ${(cfg.min_off_axis_area_share * 100).toFixed(0)}% off-axis normal area and >= ${cfg.min_distinct_normals} distinct face normals, and geometric distinctness >= ${cfg.min_distance}.`;
+  const acceptance = `Automatic Rung 1 ${t.tier} check: pure-Node bundle gate (parts/${t.id}/part.gltf, part.json, and optional build.py, up to 3 files, <= 8 MiB, no external URIs), strict glTF 2.0 JSON (only KHR_texture_transform / KHR_materials_emissive_strength / KHR_materials_clearcoat allowed; 0 cameras, lights, skins, animations; 1 scene), ${cfg.min_triangles} to ${cfg.max_triangles} unique triangles, fits 29 x 29 m buildable footprint and ${cfg.height_band.min_m} to ${cfg.height_band.max_m} m height band, rests on plot plinth Y = 0.0 m within 20 mm with all islands connected, <= 2% degenerate or duplicate triangles, >= ${cfg.min_materials} PBR materials, embedded PNG/JPEG textures <= 1024 px, >= ${(cfg.min_off_axis_area_share * 100).toFixed(0)}% off-axis normal area and >= ${cfg.min_distinct_normals} distinct face normals, and geometric distinctness >= ${cfg.min_distance}.`;
 
   const doc = {
     item_id: t.id,
@@ -279,7 +279,7 @@ for (const t of TICKETS) {
         min_distinct_normals: cfg.min_distinct_normals,
         max_texture_dim: 1024,
         max_files: 3,
-        max_bytes: 2097152,
+        max_bytes: 8388608,
         min_distance: cfg.min_distance,
       },
     },

@@ -10,9 +10,9 @@
       "pattern": "^parts/(?<item>p(?:00[1-9]|0[1-3][0-9]|040))/(?<rel>build\\.py|part\\.gltf|part\\.json)$",
       "item_id": "{item}",
       "kind": "bundle",
-      "max_bytes": 2097152,
+      "max_bytes": 8388608,
       "max_files": 3,
-      "description": "One City of Towers Blender building bundle under parts/p001/ through parts/p040/ containing part.gltf, part.json, and optional build.py (up to 3 UTF-8 files, at most 2 MiB total). Format: docs/FORMAT.md."
+      "description": "One City of Towers Blender building bundle under parts/p001/ through parts/p040/ containing part.gltf, part.json, and optional build.py (up to 3 UTF-8 files, at most 8 MiB total). Format: docs/FORMAT.md."
     }
   ],
   "sandbox": {
