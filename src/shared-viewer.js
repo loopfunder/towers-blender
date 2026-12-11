@@ -286,7 +286,7 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
         const lineMat = new THREE.LineBasicMaterial({
           color: TIER_COLORS[item.tier] ?? 0x2c6e5a,
           transparent: true,
-          opacity: item.id === selectedId ? 0.92 : 0.38,
+          opacity: item.id === selectedId ? 0.92 : 0.035,
         });
         const outline = new THREE.LineSegments(boxEdgesGeo, lineMat);
         outline.scale.set(27, h, 27);
@@ -366,6 +366,10 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
       const nextHandle = await mountViewer(container, {
         catalog: currentCatalog,
         place: placeTower,
+        camera: builtMeta.length ? {
+          target: [builtMeta[0].x + Math.min(2, builtMeta.length - 1) * PITCH, 23, builtMeta[0].z],
+          azimuth: -49, elevation: 8, distance: 144, fov: 46,
+        } : undefined,
         mode: 'scene',
         look,
         ground: { kind: 'stone' },
@@ -408,7 +412,7 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
       selectedId = id;
       let changed = false;
       for (const [k, line] of openOutlines.entries()) {
-        const nextOpacity = k === id ? 0.92 : 0.38;
+        const nextOpacity = k === id ? 0.92 : 0.035;
         if (line.material && line.material.opacity !== nextOpacity) {
           line.material.opacity = nextOpacity;
           changed = true;
