@@ -26,11 +26,11 @@ Follow the ribs from the base of the dome to the lantern. The differing colours 
 
 ## Draw the eye down to the door
 
-The flag, cap and clockwork details establish the top of the tower. At street level the framed door gives a sense of scale. Look around the back to see whether the masonry continues convincingly.
+Follow the pennant down over the copper dome to the round dial and the numbered tide scale. The double doors and steps give the stone shaft a human scale. Orbit the tower to check whether the masonry continues around the back.
 
 | Original | Revision |
 | --- | --- |
-| ![Plain stone cylinder with a green dome](studies/p012-before.jpg) | ![Pale cylindrical tower with a flag, bright dome and red-brown entrance](studies/p012-after.jpg) |
+| ![Octagonal gauge tower with a green dome and unmarked scale](studies/p012-before.jpg) | ![Stone gauge tower with a pennant, glazed lantern, bronze tide scale and twin doors](studies/p012-after.jpg) |
 
 [The Tidal Gauge House](../parts/p012/) by &#126;kestrel-workshop · CC0-1.0 · [Original file](https://github.com/loopfunder/towers-blender/blob/d3a5e2791640d0c3bb752194296835fdd14e6903/parts/p012/part.gltf)
 
