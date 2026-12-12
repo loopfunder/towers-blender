@@ -35,6 +35,36 @@
       "makers": [
         "~skyline-mason"
       ]
+    },
+    "p010": {
+      "maker": "~studio-vet-alpha",
+      "makers": [
+        "~studio-vet-alpha"
+      ]
+    },
+    "p011": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    },
+    "p012": {
+      "maker": "~kestrel-workshop",
+      "makers": [
+        "~kestrel-workshop"
+      ]
+    },
+    "p030": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    },
+    "p040": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
     }
   },
   "schema": "loopfunder-desk-credits-v1",
