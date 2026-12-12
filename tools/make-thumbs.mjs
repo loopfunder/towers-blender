@@ -1,5 +1,5 @@
 // Deterministic SVG blueprint thumbnail generator for all 40 City of Towers plots.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { plotCenter } from '../src/city-grid.js';
@@ -198,8 +198,10 @@ export function generateAllThumbs(root = ROOT, builtSet = new Set()) {
   for (const file of files) {
     const item = JSON.parse(readFileSync(join(itemsDir, file), 'utf8'));
     const isBuilt = builtSet.has(item.item_id);
-    const outName = isBuilt ? `${item.item_id}.svg` : `slot-${item.item_id}.svg`;
-    writeFileSync(join(thumbsDir, outName), renderSvg(item, isBuilt), 'utf8');
+    // The public registry falls back to slot-*.svg even for a built tower.
+    const svg = renderSvg(item, isBuilt);
+    writeFileSync(join(thumbsDir, `slot-${item.item_id}.svg`), svg, 'utf8');
+    if (isBuilt) writeFileSync(join(thumbsDir, `${item.item_id}.svg`), svg, 'utf8');
   }
   return files.length;
 }
@@ -207,6 +209,8 @@ export function generateAllThumbs(root = ROOT, builtSet = new Set()) {
 import { isMainModule } from './desk-check/lib/common.mjs';
 
 if (isMainModule(import.meta)) {
-  const n = generateAllThumbs(ROOT, new Set(['p001', 'p002', 'p003', 'p013', 'p014', 'p015']));
+  const slots = readdirSync(join(ROOT, 'parts'))
+    .filter((id) => /^p\d{3}$/.test(id) && existsSync(join(ROOT, 'parts', id, 'part.gltf')));
+  const n = generateAllThumbs(ROOT, new Set(slots));
   console.log(`Generated ${n} SVG thumbnails in thumbs/`);
 }

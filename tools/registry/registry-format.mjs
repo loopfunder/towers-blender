@@ -133,7 +133,8 @@ export function buildIndexData(root = ROOT, { local = false } = {}) {
           gltfUrl: `parts/${id}/part.gltf`,
           metaUrl: `parts/${id}/part.json`,
           title: verdict.meta.title,
-          note: verdict.meta.note,
+          // Standardise the public architectural term. The source and digest stay verbatim.
+          note: verdict.meta.note?.replace(/\bwave-break\b/g, 'breakwater'),
           licence: verdict.meta.licence,
           tool: verdict.meta.tool,
           tool_version: verdict.meta.tool_version,

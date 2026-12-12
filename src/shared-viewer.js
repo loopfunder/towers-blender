@@ -64,6 +64,43 @@ export function poseToCameraOpts(pos, target, extra = {}) {
   };
 }
 
+// Frame a tower from the street, independent of the previous skyline or walking camera.
+// A mill with sails on the diagonal bearing, a cistern and a marquee need different sight lines.
+const TOWER_VIEWS = {
+  p005: [-21, 12], p008: [34, 10], p010: [21, 25],
+  p012: [11, 14], p030: [-33, 11], p040: [-23, 12],
+};
+
+export function towerCamera(id, size, aspect) {
+  const c = plotCenter(id);
+  if (!c || !Array.isArray(size) || size.length !== 3 ||
+      !size.every((v) => Number.isFinite(v) && v > 0) || !(aspect > 0)) return null;
+  const [width, height, depth] = size;
+  const [azimuth, elevation] = TOWER_VIEWS[id] ?? [24, 14];
+  const a = azimuth * Math.PI / 180;
+  const e = elevation * Math.PI / 180;
+  const fov = 46;
+  const halfFov = Math.tan(fov * Math.PI / 360);
+  const aim = height * 0.45;
+  // Solve all eight bounding corners against the frustum. Leave room below
+  // for the active maker credit and above for the walking control.
+  let distance = 1;
+  for (const x of [-width / 2, width / 2]) {
+    for (const y of [-aim, height - aim]) {
+      for (const z of [-depth / 2, depth / 2]) {
+        const across = x * Math.cos(a) - z * Math.sin(a);
+        const along = x * Math.sin(a) + z * Math.cos(a);
+        const up = y * Math.cos(e) - along * Math.sin(e);
+        const toward = along * Math.cos(e) + y * Math.sin(e);
+        distance = Math.max(distance,
+          toward + Math.abs(across) / (halfFov * aspect * 0.91),
+          toward + Math.abs(up) / (halfFov * (up < 0 ? 0.69 : 0.85)));
+      }
+    }
+  }
+  return { target: [c.x, aim, c.z], azimuth, elevation, distance, fov, duration: 650 };
+}
+
 // Guided slow camera steps along the south avenue at street/eye level looking across the row of towers.
 export function avenueWalkWaypoints(builtTowers) {
   const list = (builtTowers ?? []).filter((t) => Number.isFinite(t?.x) && Number.isFinite(t?.z));
@@ -130,7 +167,7 @@ export function fallbackCatalogFromIndex(indexData) {
 
 export function mergeCatalogIntoIndex(indexData, catalogDoc) {
   const livePieces = Array.isArray(catalogDoc?.pieces) ? catalogDoc.pieces : [];
-  const liveById = new Map(livePieces.map((p) => [p.item_id, p]));
+  const liveById = new Map(livePieces.map((p) => [p.item_id || p.id, p]));
   const items = (indexData?.items ?? []).map((item) => {
     const live = liveById.get(item.id);
     if (!live) {
@@ -320,7 +357,18 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
     };
   }
 
+  function frameTower(id) {
+    // Keep shared selection, loading priority and the credit chip. The default
+    // focus camera inherits any previous angle, even when it hides the facade.
+    handle.focus?.(id);
+    const tower = builtMeta.find((item) => item.id === id);
+    const pose = towerCamera(id, tower?.size, container.clientWidth / container.clientHeight);
+    if (pose) handle.setCamera?.(pose);
+    container.classList?.remove('hide-credit');
+  }
+
   function applyOpenPlotCamera(id, height) {
+    container.classList?.add('hide-credit');
     if (!handle?.setCamera) return;
     const c = plotCenter(id);
     if (!c) return;
@@ -343,7 +391,13 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
       const seq = ++mountSeq;
       currentIndex = indexData;
       currentCatalog = (catalogDoc && Array.isArray(catalogDoc.pieces) && catalogDoc.pieces.length > 0)
-        ? catalogDoc
+        ? {
+          ...catalogDoc,
+          // Published remix catalogs use id. The Desk can also supply item_id.
+          pieces: catalogDoc.pieces.map((p) => ({
+            ...p, piece_url: p.piece_url || pieceUrl(p.item_id || p.id),
+          })),
+        }
         : fallbackCatalogFromIndex(indexData);
 
       builtIds = new Set(currentCatalog.pieces.map((p) => p.item_id || p.id).filter(Boolean));
@@ -354,7 +408,8 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
           if (!c) return null;
           const idxItem = indexData?.items?.find((it) => it.id === id);
           const height = Number(p.size_m?.[1]) || idxItem?.geometry?.height_m || 36;
-          return { id, x: c.x, z: c.z, height };
+          const size = idxItem?.geometry?.bounds?.extent ?? p.size_m;
+          return { id, x: c.x, z: c.z, height, size };
         })
         .filter(Boolean);
 
@@ -381,6 +436,7 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
         onPick: (piece) => {
           stopWalk();
           const id = piece?.item_id || piece?.id;
+          container.classList?.remove('hide-credit');
           if (id) onSelect?.(id);
         },
       });
@@ -401,7 +457,7 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
         pendingFocusId = null;
         pendingFocusHeight = null;
         if (builtIds.has(targetId)) {
-          handle.focus?.(targetId);
+          frameTower(targetId);
         } else {
           applyOpenPlotCamera(targetId, targetH);
         }
@@ -429,13 +485,14 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
         return;
       }
       if (builtIds.has(id)) {
-        handle.focus(id);
+        frameTower(id);
       } else {
         applyOpenPlotCamera(id, height);
       }
     },
 
     focusPreset(name) {
+      container.classList?.add('hide-credit');
       stopWalk();
       if (!handle) return;
       if (name === 'skyline') {
@@ -460,6 +517,7 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
       const steps = avenueWalkWaypoints(builtMeta);
       if (steps.length === 0) return false;
 
+      container.classList?.add('hide-credit');
       walkActive = true;
       onWalkState?.(true);
       let idx = 0;
@@ -491,6 +549,7 @@ export function createCityViewer({ container, onSelect, onWalkState, mountViewer
         return;
       }
       visibleIds = new Set(visibleSet);
+      if (!visibleIds.has(selectedId)) container.classList?.add('hide-credit');
       handle?.setVisible?.([...visibleIds]);
     },
 
