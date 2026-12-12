@@ -6,6 +6,8 @@ The original box-edition City of Towers stays live and permanently credited as i
 
 [**Reading the skyline**](docs/CRAFT.md) connects three silhouettes to the construction details you can see at street level.
 
+[**A city along the quay**](docs/SCENE.md) · 11 models in one scene, with maker credits and original files.
+
 ## First set of tickets
 
 - **40 tickets** (`desk/items/p001.json` through `p040.json`): 16 starter (`18–42 m`, light effort), 16 standard (`34–68 m`, standard effort), and 8 showcase (`55–100 m`, heavy effort).
