@@ -173,7 +173,7 @@ function renderSvg(item, built = false) {
   <line x1="120" y1="38" x2="120" y2="${baseY}" stroke="${pal.stroke}" stroke-opacity="0.2" stroke-width="0.8" stroke-dasharray="3 3"/>
 
   <rect x="74" y="${maxY}" width="92" height="${maxBarH}" fill="none" stroke="${pal.stroke}" stroke-opacity="0.35" stroke-width="0.9" stroke-dasharray="3 3" rx="2"/>
-  ${sketch}
+${sketch}
 
   <g stroke="#6c6255" stroke-width="0.8">
     <line x1="42" y1="${maxY}" x2="42" y2="${baseY}"/>
