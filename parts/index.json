@@ -4,8 +4,8 @@
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 40,
-    "built": 6,
-    "open": 34,
+    "built": 11,
+    "open": 29,
     "city_plots_total": 120
   },
   "credits": [
@@ -50,6 +50,41 @@
         {
           "id": "p009",
           "title": "The Copper Overture Hall"
+        }
+      ]
+    },
+    {
+      "handle": "~studio-vet-alpha",
+      "towers": [
+        {
+          "id": "p010",
+          "title": "The Verdigris Rain Cistern"
+        }
+      ]
+    },
+    {
+      "handle": "~loopfunder-team",
+      "towers": [
+        {
+          "id": "p011",
+          "title": "Five-Eave Timber Pagoda"
+        },
+        {
+          "id": "p030",
+          "title": "The Night Atlas Theatre"
+        },
+        {
+          "id": "p040",
+          "title": "The Celestial Zenith Tower"
+        }
+      ]
+    },
+    {
+      "handle": "~kestrel-workshop",
+      "towers": [
+        {
+          "id": "p012",
+          "title": "The Tidal Gauge House"
         }
       ]
     }
@@ -411,41 +446,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "f39d51d998fce3f0ba76be1901656a9acbadcc0c285f4e4767c72edf3c85b8b1",
-        "total_bytes": 1157168
+        "bundle_sha256": "d852e28f6726910dcd43c9f241416361f9ea1a1049d18b078cb06c893c2a729a",
+        "total_bytes": 1383171
       },
       "geometry": {
-        "triangles": 10068,
-        "vertices": 20664,
-        "parts": 90,
-        "materials": 6,
-        "textures": 18,
+        "triangles": 11912,
+        "vertices": 22904,
+        "parts": 113,
+        "materials": 8,
+        "textures": 22,
         "height_m": 38.4,
-        "surface_area_m2": 9745.98,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.2036,
-        "distinct_normals": 770,
-        "total_bytes": 1157168,
+        "surface_area_m2": 11444.5,
+        "degenerate_triangles": 12,
+        "degenerate_ratio": 0.00101,
+        "off_axis_area_share": 0.1864,
+        "distinct_normals": 478,
+        "total_bytes": 1383171,
         "file_count": 3,
         "bounds": {
           "min": [
-            -12.150000393390656,
+            -13.991000175476074,
             0,
-            -12.150000393390656
+            -13.991002513992
           ],
           "max": [
-            12.150000393390656,
+            13.991000473937437,
             38.400001525878906,
-            12.150000393390656
+            13.991002513992
           ],
           "extent": [
-            24.30000078678131,
+            27.98200064941351,
             38.400001525878906,
-            24.30000078678131
+            27.982005027984
           ]
         },
-        "fingerprint_hash": "0abe628b56fea79a93db272bb209e9728a75933b733789d2ad9e5dca1b668a49"
+        "fingerprint_hash": "11854b3c31c10c65478d7f830ea8f6d16704dd09db909b51a8d4e6a101ff3cd8"
       }
     },
     {
@@ -527,41 +562,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "12299df1798a6b0e7293aa8a30b348701b08b16306523e0a3e932d17f6cb8690",
-        "total_bytes": 1412151
+        "bundle_sha256": "c9831fb05af20395f1db0ea4da2c274c1a0a47b3efedc2f3d5b826b5b3b99c90",
+        "total_bytes": 1602283
       },
       "geometry": {
-        "triangles": 12796,
-        "vertices": 26354,
-        "parts": 38,
-        "materials": 7,
-        "textures": 21,
+        "triangles": 29900,
+        "vertices": 63426,
+        "parts": 368,
+        "materials": 8,
+        "textures": 22,
         "height_m": 56.85,
-        "surface_area_m2": 16029.2,
+        "surface_area_m2": 18889.71,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1653,
-        "distinct_normals": 311,
-        "total_bytes": 1412151,
+        "off_axis_area_share": 0.176,
+        "distinct_normals": 1421,
+        "total_bytes": 1602283,
         "file_count": 3,
         "bounds": {
           "min": [
-            -14.050000190734863,
+            -14.440999984741211,
             0,
-            -14.050000190734863
+            -14.44100271854088
           ],
           "max": [
-            14.050000190734863,
+            14.441000501060142,
             56.849998474121094,
-            14.050000190734863
+            14.44100271854088
           ],
           "extent": [
-            28.100000381469727,
+            28.882000485801353,
             56.849998474121094,
-            28.100000381469727
+            28.88200543708176
           ]
         },
-        "fingerprint_hash": "8a94ae06eff5cbea17534417acf5d37d155e2eb4dfe1e31b8d2075dbbdc0bb2d"
+        "fingerprint_hash": "e634514955529bb5a8bdb60696729872a5cfb52e614f3fba4f62f5b965ed19ad"
       }
     },
     {
@@ -643,41 +678,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "7c50fccb0bf11541ea2a8b541f2049a9b465b7377bee51defd481b0dbf8aa66e",
-        "total_bytes": 860789
+        "bundle_sha256": "c01ffaccfa2fe930e4bf771a630d8d578dbb388f5e2ebd66b7d28c166a867e52",
+        "total_bytes": 1136521
       },
       "geometry": {
-        "triangles": 7252,
-        "vertices": 13078,
-        "parts": 13,
+        "triangles": 11940,
+        "vertices": 22150,
+        "parts": 114,
         "materials": 8,
-        "textures": 24,
+        "textures": 22,
         "height_m": 36.82,
-        "surface_area_m2": 10128.18,
+        "surface_area_m2": 12649.98,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.4641,
-        "distinct_normals": 580,
-        "total_bytes": 860789,
+        "off_axis_area_share": 0.4512,
+        "distinct_normals": 1188,
+        "total_bytes": 1136521,
         "file_count": 3,
         "bounds": {
           "min": [
-            -12.199999809265137,
+            -14.165716780369118,
             0,
-            -12.199999809265137
+            -14.165717471653736
           ],
           "max": [
-            12.199999809265137,
+            14.165718203583827,
             36.81999969482422,
-            12.199999809265137
+            14.165717712981246
           ],
           "extent": [
-            24.399999618530273,
+            28.331434983952946,
             36.81999969482422,
-            24.399999618530273
+            28.331435184634984
           ]
         },
-        "fingerprint_hash": "e299865a258fda11998841534b0c05a82123004a0f974b7668161a3808d66c50"
+        "fingerprint_hash": "f5f506b902fa213b26a5b8aaa87eea9a25d1a2a8f1e72cb56c9cd40c912c250d"
       }
     },
     {
@@ -759,41 +794,41 @@
         "licence": "CC0-1.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "ee4d1af5a1caef5190c988a998c0b98df07f7105cd6ad055399512c53b153e43",
-        "total_bytes": 766321
+        "bundle_sha256": "8b58cbd486f7fe6950fbfab24a089fc314bc9762f0eaa3a14ada50f0fb61e99a",
+        "total_bytes": 1137244
       },
       "geometry": {
-        "triangles": 7128,
-        "vertices": 12986,
-        "parts": 58,
-        "materials": 5,
-        "textures": 15,
+        "triangles": 11768,
+        "vertices": 18666,
+        "parts": 103,
+        "materials": 8,
+        "textures": 23,
         "height_m": 23.5,
-        "surface_area_m2": 3447.88,
+        "surface_area_m2": 3813.09,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.1713,
-        "distinct_normals": 694,
-        "total_bytes": 766321,
+        "off_axis_area_share": 0.2027,
+        "distinct_normals": 1080,
+        "total_bytes": 1137244,
         "file_count": 3,
         "bounds": {
           "min": [
-            -10,
+            -10.873000144958496,
             0,
-            -10
+            -10.873001897938519
           ],
           "max": [
-            10,
+            10.873000335015615,
             23.5,
-            10
+            10.873001897938519
           ],
           "extent": [
-            20,
+            21.74600047997411,
             23.5,
-            20
+            21.746003795877037
           ]
         },
-        "fingerprint_hash": "ba6600eabf946294a608c5aab7bec50b952ea780bd096043190b4ad3e92dc31e"
+        "fingerprint_hash": "cc23680bbde3cfabf3c73adccdc8d255997b4fa59ab9737cad27600d717f996d"
       }
     },
     {
@@ -875,41 +910,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "a32444517cb8990730daca5741e8e4658d6ac642162779bfc1fb6bebb2de29ef",
-        "total_bytes": 1346343
+        "bundle_sha256": "1be19900ae1f575f07d0f66b80e6291b58e3ed8054a4ee932a994f24f12369f9",
+        "total_bytes": 1798995
       },
       "geometry": {
-        "triangles": 11862,
-        "vertices": 23632,
-        "parts": 8,
+        "triangles": 18615,
+        "vertices": 31103,
+        "parts": 37,
         "materials": 8,
-        "textures": 24,
-        "height_m": 59.5,
-        "surface_area_m2": 8958.57,
-        "degenerate_triangles": 0,
-        "degenerate_ratio": 0,
-        "off_axis_area_share": 0.368,
-        "distinct_normals": 1085,
-        "total_bytes": 1346343,
+        "textures": 22,
+        "height_m": 61.88,
+        "surface_area_m2": 9422.03,
+        "degenerate_triangles": 7,
+        "degenerate_ratio": 0.00038,
+        "off_axis_area_share": 0.3819,
+        "distinct_normals": 1389,
+        "total_bytes": 1798995,
         "file_count": 3,
         "bounds": {
           "min": [
-            -9.839316368103027,
+            -10.353504180908203,
             0,
-            -9.839316368103027
+            -10.353504180908203
           ],
           "max": [
-            13.399173736572266,
-            59.49500274658203,
-            13.39917278289795
+            13.895392670048398,
+            61.875999450683594,
+            13.895392872579135
           ],
           "extent": [
-            23.238490104675293,
-            59.49500274658203,
-            23.238489151000977
+            24.2488968509566,
+            61.875999450683594,
+            24.24889705348734
           ]
         },
-        "fingerprint_hash": "068953715441d32785c9c783a3281ce7250aa76435dcf0ef7b6de423adfe30b0"
+        "fingerprint_hash": "f6895e939c1714a5c567538d22230f8ec30b9e1486d078b65f754f46b5d2a4e8"
       }
     },
     {
@@ -991,41 +1026,41 @@
         "licence": "CC-BY-4.0",
         "tool": "Blender",
         "tool_version": "5.3.0",
-        "bundle_sha256": "cd51078f8d96ace4b8ba5b66c15059901feeec9763e7c7edd544c382197a064f",
-        "total_bytes": 1615361
+        "bundle_sha256": "92fe52b2847f853afc19daa471f5b14281630eacb4824a0e344f247d38e82d53",
+        "total_bytes": 1866264
       },
       "geometry": {
-        "triangles": 25092,
-        "vertices": 27936,
-        "parts": 22,
-        "materials": 7,
-        "textures": 21,
+        "triangles": 47196,
+        "vertices": 50598,
+        "parts": 99,
+        "materials": 8,
+        "textures": 22,
         "height_m": 84.8,
-        "surface_area_m2": 27034.23,
+        "surface_area_m2": 29121.21,
         "degenerate_triangles": 0,
         "degenerate_ratio": 0,
-        "off_axis_area_share": 0.6033,
-        "distinct_normals": 1180,
-        "total_bytes": 1615361,
+        "off_axis_area_share": 0.5913,
+        "distinct_normals": 1460,
+        "total_bytes": 1866264,
         "file_count": 3,
         "bounds": {
           "min": [
-            -14.149999618530273,
+            -14.433500289916992,
             0,
-            -14.149999618530273
+            -14.433502809145615
           ],
           "max": [
-            14.149999618530273,
+            14.433500667277423,
             84.80000305175781,
-            14.149999618530273
+            14.433502809145615
           ],
           "extent": [
-            28.299999237060547,
+            28.867000957194414,
             84.80000305175781,
-            28.299999237060547
+            28.86700561829123
           ]
         },
-        "fingerprint_hash": "49baacf8ac8e37d65475997f2fefdde0a5f49e54dc4a81a7baa52ab57d63c8a0"
+        "fingerprint_hash": "06960082ceb1e1bdd70567602ec631507ffc419eff2729cbdb6f98c09dfd6f0a"
       }
     },
     {
@@ -1035,8 +1070,8 @@
       "tier": "starter",
       "points": 1,
       "family": "water-cistern",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~studio-vet-alpha",
       "arrivedAt": null,
       "plot_center": [
         147,
@@ -1063,7 +1098,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p010.svg",
+      "preview": "shots/parts/p010.jpg",
       "detail": {
         "summary": "A riveted bronze and stone rainwater collector supporting an inverted conical catchment bowl above arched masonry piers and a ground-level public basin.",
         "tier": "starter",
@@ -1099,8 +1134,50 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p010/part.gltf",
+        "metaUrl": "parts/p010/part.json",
+        "title": "The Verdigris Rain Cistern",
+        "note": "Eight arched limestone piers with recessed reveals and keystones carry a riveted patinated-bronze catchment cone on pierced gusset ribs; a hooded standpipe crowns it and a bronze downpipe feeds a basalt basin.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "fd71da5a75f58f0789fc7cbc55d2b99788e302ded144f966dfa4cff2fc8dd3bd",
+        "total_bytes": 1214754
+      },
+      "geometry": {
+        "triangles": 11876,
+        "vertices": 16182,
+        "parts": 75,
+        "materials": 8,
+        "textures": 24,
+        "height_m": 34.3,
+        "surface_area_m2": 6177.83,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.6179,
+        "distinct_normals": 1388,
+        "total_bytes": 1214754,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -13.899999618530273,
+            0,
+            -13.899999618530273
+          ],
+          "max": [
+            13.899999618530273,
+            34.29999923706055,
+            13.899999618530273
+          ],
+          "extent": [
+            27.799999237060547,
+            34.29999923706055,
+            27.799999237060547
+          ]
+        },
+        "fingerprint_hash": "f1e79bd7cff13af64b2c516c1011680b5eb93b168ac70cac4e919f2ff633b021"
+      }
     },
     {
       "id": "p011",
@@ -1109,8 +1186,8 @@
       "tier": "standard",
       "points": 3,
       "family": "five-tier-pagoda",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~loopfunder-team",
       "arrivedAt": null,
       "plot_center": [
         189,
@@ -1137,7 +1214,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p011.svg",
+      "preview": "shots/parts/p011.jpg",
       "detail": {
         "summary": "A five-storey timber and tiled civic pagoda featuring upturned curved roof eaves, bracketed dougong galleries, bevelled red-lacquer columns, and a turned bronze finial.",
         "tier": "standard",
@@ -1173,8 +1250,50 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p011/part.gltf",
+        "metaUrl": "parts/p011/part.json",
+        "title": "Five-Eave Timber Pagoda",
+        "note": "Five hip roofs sweep upward into bronze bells. Vermilion columns, interlocking timber brackets and open balustrades rise from a hand-set granite terrace to a turned bronze finial.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "df2a80c2da4ff40a546be181b5822875e0a425bf68e10747422c42729af77ad1",
+        "total_bytes": 1910000
+      },
+      "geometry": {
+        "triangles": 29864,
+        "vertices": 44553,
+        "parts": 188,
+        "materials": 8,
+        "textures": 24,
+        "height_m": 40.08,
+        "surface_area_m2": 18689.89,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2592,
+        "distinct_normals": 1168,
+        "total_bytes": 1910000,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -12.59000015258789,
+            0,
+            -12.59000015258789
+          ],
+          "max": [
+            12.59000015258789,
+            40.08000183105469,
+            12.59000015258789
+          ],
+          "extent": [
+            25.18000030517578,
+            40.08000183105469,
+            25.18000030517578
+          ]
+        },
+        "fingerprint_hash": "e01aa90432bfbe5482045598fe551aefdd5a7a01b22ac549eb0964dc107f3f4f"
+      }
     },
     {
       "id": "p012",
@@ -1183,8 +1302,8 @@
       "tier": "starter",
       "points": 1,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~kestrel-workshop",
       "arrivedAt": null,
       "plot_center": [
         231,
@@ -1211,7 +1330,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p012.svg",
+      "preview": "shots/parts/p012.jpg",
       "detail": {
         "summary": "A riverside limestone gauge tower with a recessed vertical bronze tide scale, curved breakwater plinth, arched boat landing, and a glazed harbormaster signal room.",
         "tier": "starter",
@@ -1247,8 +1366,50 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p012/part.gltf",
+        "metaUrl": "parts/p012/part.json",
+        "title": "The Tidal Gauge House",
+        "note": "Weathered limestone octagonal gauge tower on a curved basalt breakwater plinth, with a recessed bronze tide scale, arched oak boat landing and quay steps, corbelled gallery, glazed harbormaster signal room and patinated copper dome.",
+        "licence": "CC0-1.0",
+        "tool": "Blender",
+        "tool_version": "4.2.3",
+        "bundle_sha256": "598651ea573e2f8af7a8fe9fae0247598c80ea2fc4024c3655a68ef9d0e3e7b5",
+        "total_bytes": 1290344
+      },
+      "geometry": {
+        "triangles": 10956,
+        "vertices": 16101,
+        "parts": 30,
+        "materials": 8,
+        "textures": 22,
+        "height_m": 37.4,
+        "surface_area_m2": 5852.01,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2861,
+        "distinct_normals": 985,
+        "total_bytes": 1290344,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -12.600000381469727,
+            0,
+            -12.600000381469727
+          ],
+          "max": [
+            12.600000381469727,
+            37.400001525878906,
+            13.987002727593183
+          ],
+          "extent": [
+            25.200000762939453,
+            37.400001525878906,
+            26.58700310906291
+          ]
+        },
+        "fingerprint_hash": "d519d8e476f12c77eda998b10db2d1d8aed9b86a4f8d592b51e9f36dfbf27eb6"
+      }
     },
     {
       "id": "p013",
@@ -2515,8 +2676,8 @@
       "tier": "showcase",
       "points": 6,
       "family": "night-theatre",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~loopfunder-team",
       "arrivedAt": null,
       "plot_center": [
         -21,
@@ -2543,7 +2704,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p030.svg",
+      "preview": "shots/parts/p030.jpg",
       "detail": {
         "summary": "A vertical civic playhouse and fly-tower dressed in fluted terracotta, curved marquee canopy over arched ticket doors, cantilevered balcony tiers, and a domed starlight rotunda.",
         "tier": "showcase",
@@ -2579,8 +2740,50 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p030/part.gltf",
+        "metaUrl": "parts/p030/part.json",
+        "title": "The Night Atlas Theatre",
+        "note": "Honey glass bulbs trace the bronze canopy and a double-sided ATLAS sign hangs over three sunburst doors. Fluted terracotta piers frame the balconies below a copper dome and brass armillary sphere.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "e6fc4dd7b6371aba1782cb0383476e938859bd56987a249d4679bac1103a657d",
+        "total_bytes": 1981107
+      },
+      "geometry": {
+        "triangles": 44852,
+        "vertices": 62197,
+        "parts": 121,
+        "materials": 8,
+        "textures": 24,
+        "height_m": 64.92,
+        "surface_area_m2": 30707.14,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.1988,
+        "distinct_normals": 1787,
+        "total_bytes": 1981107,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -13.739999771118164,
+            0,
+            -14.199999809265137
+          ],
+          "max": [
+            13.739999771118164,
+            64.91999816894531,
+            14.30249972641468
+          ],
+          "extent": [
+            27.479999542236328,
+            64.91999816894531,
+            28.502499535679817
+          ]
+        },
+        "fingerprint_hash": "b169edb837eff19c2695cf9c6a09361176d94d631bf7b7334c3f9b81a7d713a2"
+      }
     },
     {
       "id": "p031",
@@ -3255,8 +3458,8 @@
       "tier": "showcase",
       "points": 6,
       "family": "grand-observatory",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~loopfunder-team",
       "arrivedAt": null,
       "plot_center": [
         -105,
@@ -3283,7 +3486,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p040.svg",
+      "preview": "shots/parts/p040.jpg",
       "detail": {
         "summary": "A soaring civic landmark uniting a colonnaded stone podium, sweeping parabolic buttress arches, a recessed glass meridian gallery, and twin stepped copper observatory domes.",
         "tier": "showcase",
@@ -3319,8 +3522,50 @@
           "Seated cleanly on the plot plinth at Y = 0.0 m within 20 mm with all triangle islands connected."
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p040/part.gltf",
+        "metaUrl": "parts/p040/part.json",
+        "title": "The Celestial Zenith Tower",
+        "note": "Two shuttered observatories crown the fluted colonnade. Four parabolas sweep toward a recessed glass gallery above a suspended, double-faced compass rose in brass and midnight enamel.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "ec4a2897d24299ea8def7a355f0012a95108669286b9cfb7f92887a268f4232a",
+        "total_bytes": 1957321
+      },
+      "geometry": {
+        "triangles": 62740,
+        "vertices": 81154,
+        "parts": 259,
+        "materials": 8,
+        "textures": 22,
+        "height_m": 64.99,
+        "surface_area_m2": 25386.53,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.4305,
+        "distinct_normals": 1681,
+        "total_bytes": 1957321,
+        "file_count": 3,
+        "bounds": {
+          "min": [
+            -14.050000190734863,
+            0,
+            -14.050000190734863
+          ],
+          "max": [
+            14.050000190734863,
+            64.99394989013672,
+            14.050000190734863
+          ],
+          "extent": [
+            28.100000381469727,
+            64.99394989013672,
+            28.100000381469727
+          ]
+        },
+        "fingerprint_hash": "b3b29497cad9662c46b5ab871cc0643e2bc3cc31035e287fbb0cb6ab1c4a6226"
+      }
     }
   ]
 }

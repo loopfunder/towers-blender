@@ -70,13 +70,36 @@ const viewer = createCityViewer({
   },
 });
 
+function framePlot(item) {
+  if (item.built && replayData) {
+    // Choosing a tower which has not appeared yet should never frame an empty lot.
+    const step = Number(replayRangeEl.value);
+    if (!replayFrame(replayData, step).ids.has(item.id)) {
+      const next = replayData.events.findIndex((event, i) => i >= step && event.id === item.id && !event.remove);
+      if (next >= 0) {
+        pauseReplay();
+        replayRangeEl.value = String(next + 1);
+        applyReplayStep(next + 1);
+      }
+    }
+  }
+  viewer.focusPlot(item.id, item.geometry?.height_m ?? (item.height_band?.min_m + item.height_band?.max_m) * 0.5);
+  const rect = stageEl.getBoundingClientRect?.();
+  if (rect && (rect.top < 0 || rect.bottom > window.innerHeight)) {
+    stageEl.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'center',
+    });
+  }
+}
+
 function selectPlot(id, { frame = false, push = false } = {}) {
   const item = indexData?.items.find((it) => it.id === id);
   if (!item) return false;
   const hash = `#${id}`;
   if (push && window.location.hash !== hash) window.history.pushState(null, '', hash);
   viewer.selectItem(id);
-  if (frame) viewer.focusPlot(id, item.geometry?.height_m ?? (item.height_band?.min_m + item.height_band?.max_m) * 0.5);
+  if (frame) framePlot(item);
   renderInspector(item);
   return true;
 }
@@ -152,7 +175,7 @@ function renderInspector(item) {
   const actions = el('div', 'insp-actions');
   const focusBtn = el('button', 'btn btn-secondary', item.built ? 'Frame tower' : 'Frame plot');
   focusBtn.type = 'button';
-  focusBtn.addEventListener('click', () => viewer.focusPlot(item.id, item.geometry?.height_m));
+  focusBtn.addEventListener('click', () => framePlot(item));
   actions.appendChild(focusBtn);
 
   if (item.built) {
@@ -248,6 +271,12 @@ function applyReplayStep(step) {
     : `0 / ${replayData.events.length} · Empty city grid`;
 }
 
+function pauseReplay() {
+  replayPlaying = false;
+  clearInterval(replayTimer);
+  replayPlayBtn.textContent = 'Play build';
+}
+
 function setupReplay() {
   replayData = makeReplay(indexData.items);
   if (!replayData.events.length) return;
@@ -257,17 +286,13 @@ function setupReplay() {
   applyReplayStep(replayData.events.length);
 
   replayRangeEl.addEventListener('input', () => {
-    replayPlaying = false;
-    clearInterval(replayTimer);
-    replayPlayBtn.textContent = 'Play build';
+    pauseReplay();
     applyReplayStep(Number(replayRangeEl.value));
   });
 
   replayPlayBtn.addEventListener('click', () => {
     if (replayPlaying) {
-      replayPlaying = false;
-      clearInterval(replayTimer);
-      replayPlayBtn.textContent = 'Play build';
+      pauseReplay();
       return;
     }
     replayPlaying = true;
@@ -278,9 +303,7 @@ function setupReplay() {
     replayTimer = setInterval(() => {
       cur += 1;
       if (cur > replayData.events.length) {
-        replayPlaying = false;
-        clearInterval(replayTimer);
-        replayPlayBtn.textContent = 'Play build';
+        pauseReplay();
         return;
       }
       replayRangeEl.value = String(cur);
