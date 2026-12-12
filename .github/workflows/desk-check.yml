@@ -71,7 +71,7 @@ jobs:
           git init --quiet --bare "$RUNNER_TEMP/pr.git"
           timeout --signal=KILL 20s git -C "$RUNNER_TEMP/pr.git" \
             -c "http.extraheader=AUTHORIZATION: basic $auth" fetch -q --no-tags --depth=2 \
-            --filter=blob:limit=2097153 "$REPO_URL" "+refs/pull/$PR_NUMBER/merge:refs/heads/main"
+            --filter=blob:limit=8388609 "$REPO_URL" "+refs/pull/$PR_NUMBER/merge:refs/heads/main"
           git -C "$RUNNER_TEMP/pr.git" symbolic-ref HEAD refs/heads/main
           mkdir -m 700 "$RUNNER_TEMP/scratch"
           echo "::$stop::"
