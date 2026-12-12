@@ -10,8 +10,10 @@ Each open plot (`p004` through `p040`, skipping the six seeded plots) invites on
 
 ## 2. Export a Rung 1 bundle
 
+Replace `p004` with your claimed slot in every command. The exporter writes directly to `parts/<id>/` and replaces files there.
+
 ```sh
-/opt/homebrew/bin/blender -b my_tower.blend --disable-autoexec --python-exit-code 1 \
+blender -b my_tower.blend --disable-autoexec --python-exit-code 1 \
   -P tools/blender/export_part.py -- \
   --slot p004 \
   --title "Harbor Lantern Pavilion" \

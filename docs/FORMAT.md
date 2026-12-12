@@ -1,6 +1,6 @@
 # Bundle Format: City of Towers in Blender
 
-Each contribution occupies one Rung 1 text bundle slot at `parts/<id>/` (`p001` through `p040`), containing **up to 3 plain UTF-8 files** (`part.gltf`, `part.json`, and optional `build.py`) and at most **8 MiB (8,388,608 bytes)** in total. No extra files (such as `.html`, `.svg`, `.js`, or nested folders) are permitted.
+Submit one plot (`p001–p040`) in `parts/<id>/` as a UTF-8 bundle of at most **8 MiB (8,388,608 bytes)**. Supply `part.gltf` and `part.json`. You may include `build.py` up to 64 KiB. Keep all other files outside the slot.
 
 ## Required files in `parts/<id>/`
 
@@ -8,13 +8,13 @@ Each contribution occupies one Rung 1 text bundle slot at `parts/<id>/` (`p001` 
    - Every buffer MUST be embedded via a base64 data URI (`data:application/octet-stream;base64,...` or `data:application/gltf-buffer;base64,...`) whose decoded byte length equals `buffer.byteLength`.
    - External URIs are rejected everywhere in the document, including inside `extras`, unknown keys, or spoofed root keys. Only real `buffers[i].uri` and `images[i].uri` entries may carry a `uri` property.
    - Serialized bytes across `extras` and any unknown top-level or node keys are capped at **4,096 bytes**.
-   - Only two glTF extensions are allowed: `KHR_texture_transform` and `KHR_materials_emissive_strength`.
+   - The only permitted glTF extensions are `KHR_texture_transform`, `KHR_materials_emissive_strength` and `KHR_materials_clearcoat`.
    - Must declare **exactly one scene** (`scenes.length === 1`), at most 2,048 nodes, with every node reachable from `scenes[0].nodes` and no multi-parent nodes or cycles.
    - Cameras, lights, skins, animations, and morph targets must not be present (empty arrays `[]` are accepted).
    - Every mesh primitive must use triangle topology (`mode: 4`), unnormalized `VEC3` float32 `POSITION` accessors (`componentType: 5126`), valid texture/sampler/material indices, and reference a valid **PBR metallic-roughness** material (`pbrMetallicRoughness` present).
-   - Embedded images must be **PNG or JPEG only** and at most **1024 px** per side (header-only check).
+   - For a new submission, embed at least two PBR textures. Use PNG or JPEG images up to 1024 px per side. Check the UVs and the roughness or normal map in the exported model.
 
-2. **`part.json`** — Strict UTF-8 JSON metadata object (no duplicate keys; no control, bidi, or zero-width characters) with five keys:
+2. **`part.json`** (required) — Use only the five keys below in strict JSON up to 8 KiB. Keep each value on one line. Use 3–100 characters for `title`, 10–240 for `note`, 2–60 for `tool` and 1–40 for `tool_version`.
 
 ```json
 {
