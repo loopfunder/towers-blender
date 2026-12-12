@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "files": [
+    "tools/blender/export_part.py",
+    "tools/build_part.py"
+  ]
+}
